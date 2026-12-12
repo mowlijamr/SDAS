@@ -1,0 +1,175 @@
+<!-- <div class="rtm-alt container-xl">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0 fw-bold">Real-Time Monitoring</h2>
+        <div class="d-flex align-items-center gap-2">
+            <span class="live-dot"></span>
+            <span class="small text-muted">{{ now | date:'dd/MM/yyyy, hh:mm a' }}</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button *ngFor="let loc of locations" class="btn" [class.btn-primary]="loc === activeLocation"
+            [class.btn-light]="loc !== activeLocation" (click)="setLocation(loc)">
+            {{ loc }}
+        </button>
+    </div>
+    <div class="row g-3">
+        <ng-container *ngFor="let key of scaleKeys; trackBy: trackByKey">
+            <ng-container *ngIf="scales[key] as s">
+                <div class="col-12 col-md-4">
+                    <div class="scale-card p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="scale-icon">
+                                    <i class="fa-solid" [ngClass]="s.icon"></i>
+                                </div>
+                                <div class="scale-title">{{ s.name }}</div>
+                            </div>
+
+                            <span class="badge" [ngClass]="{
+                  'badge-soft-success': (simpleState[key] === 'Active'),
+                  'badge-soft-secondary': (simpleState[key] === 'Inactive')
+                }">
+                                {{ simpleState[key] }}
+                            </span>
+                        </div>
+                        <div class="small text-muted mb-2">
+                            Updated: {{ (s.createdAt || s.ts) | date:'dd/MM/yyyy, hh:mm a' }}
+                        </div>
+                        <div class="row g-2 small text-muted mb-2">
+                            <div class="col-6">
+                                <div class="meta-label">Set Value</div>
+                                <div class="meta-value fw-semibold">
+                                    {{ s.setValue }} {{ s.unit || unit }}
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="meta-label">Lot No.</div>
+                                <div class="meta-value fw-semibold">{{ s.lotNo }}</div>
+                            </div>
+                        </div>
+                        <div class="live-reading">
+                            <span class="value">{{ s.live }}</span>
+                            <span class="unit">{{ s.unit || unit }}</span>
+                        </div>
+                        <div class="accum-wrap mt-3">
+                            <div class="accum-label">
+                                Total
+                                <ng-container *ngIf="s.maxCapacity">
+                                    / {{ s.maxCapacity | number }}
+                                </ng-container>
+                            </div>
+                            <div class="accum-bar">
+                                <div class="accum-fill" [style.width.%]="accumPct(s.accumulated, key)"></div>
+                            </div>
+                            <div class="accum-value">
+                                {{ s.accumulated | number }} {{ s.unit || unit }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </ng-container>
+    </div>
+</div> -->
+
+<div class="rtm-alt container-xl">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0 fw-bold">Real-Time Monitoring</h2>
+        <div class="d-flex align-items-center gap-2">
+            <span class="live-dot"></span>
+            <span class="small text-muted">{{ now | date:'dd/MM/yyyy, hh:mm a' }}</span>
+        </div>
+    </div>
+
+    <!-- Location filter -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button *ngFor="let loc of locations" class="btn" [class.btn-primary]="loc === activeLocation"
+            [class.btn-light]="loc !== activeLocation" (click)="setLocation(loc)">
+            {{ loc }}
+        </button>
+    </div>
+
+    <!-- Scale cards -->
+    <div class="row g-3">
+        <ng-container *ngFor="let key of scaleKeys; trackBy: trackByKey">
+            <ng-container *ngIf="scales[key] as s">
+                <div class="col-12 col-md-4">
+                    <div class="scale-card p-0" [class.card-active]="simpleState[key] === 'Active'"
+                        [class.card-inactive]="simpleState[key] === 'Inactive'">
+                        <!-- Card header band (machine name area) -->
+                        <div class="card-head d-flex align-items-center justify-content-between">
+                            <div class="name-wrap d-flex align-items-center gap-2">
+                                <div class="scale-icon">
+                                    <i class="fa-solid" [ngClass]="s.icon"></i>
+                                </div>
+                                <div class="scale-title">{{ s.name }}</div>
+                            </div>
+
+                            <span class="badge" [ngClass]="{
+                  'badge-soft-success': (simpleState[key] === 'Active'),
+                  'badge-soft-secondary': (simpleState[key] === 'Inactive')
+                }">
+                                {{ simpleState[key] }}
+                            </span>
+                        </div>
+
+                        <!-- Sub head chips -->
+                        <div class="px-3 pt-2 pb-1 chip-row">
+                            <span class="chip">
+                                <i class="fa-solid fa-hashtag"></i>&nbsp;{{ key }}
+                            </span>
+                            <span class="chip" *ngIf="s.location">
+                                <i class="fa-solid fa-location-dot"></i>&nbsp;{{ s.location }}
+                            </span>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-3">
+                            <!-- Updated at -->
+                            <div class="small text-muted mb-2">
+                                Updated: {{ (s.createdAt || s.ts) | date:'dd/MM/yyyy, hh:mm a' }}
+                            </div>
+
+                            <!-- Meta -->
+                            <div class="row g-2 small text-muted mb-2">
+                                <div class="col-6">
+                                    <div class="meta-label">Set Value</div>
+                                    <div class="meta-value fw-semibold">
+                                        {{ s.setValue }} {{ s.unit || unit }}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="meta-label">Lot No.</div>
+                                    <div class="meta-value fw-semibold">{{ s.lotNo }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Live reading -->
+                            <div class="live-reading">
+                                <span class="value">{{ s.live }}</span>
+                                <span class="unit">{{ s.unit || unit }}</span>
+                            </div>
+
+                            <!-- Accumulated -->
+                            <div class="accum-wrap mt-3">
+                                <div class="accum-label">
+                                    Total
+                                    <ng-container *ngIf="s.maxCapacity">
+                                        / {{ s.maxCapacity | number }}
+                                    </ng-container>
+                                </div>
+                                <!-- <div class="accum-bar">
+                                    <div class="accum-fill" [style.width.%]="accumPct(s.accumulated, key)"></div>
+                                </div> -->
+                                <div class="accum-value">
+                                    {{ s.accumulated | number }} {{ s.unit || unit }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </ng-container>
+    </div>
+</div>

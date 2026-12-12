@@ -1,0 +1,101 @@
+:root {
+  --hdr-h: 56px;
+  --sb-w: 240px;
+}
+
+@media (max-width: 1199.98px) {
+  :root {
+    --sb-w: 220px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  :root {
+    --sb-w: 200px;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  --hdr-h: 56px;
+  --sb-w: 240px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.app-header {
+  min-height: var(--hdr-h);
+}
+
+.main-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.app-sidebar {
+  flex: 0 0 var(--sb-w);
+  max-width: var(--sb-w);
+  min-width: var(--sb-w);
+  height: calc(100vh - var(--hdr-h));
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc(100vh - var(--hdr-h));
+  overflow: auto;
+}
+
+.app-main .table-responsive,
+.app-main [class*="table-responsive"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 1199.98px) {
+  .app-shell {
+    --sb-w: 220px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .app-shell {
+    --sb-w: 200px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-sidebar {
+    display: none !important;
+    flex: 0 0 0;
+    max-width: 0;
+    min-width: 0;
+  }
+
+  .main-wrap {
+    width: 100%;
+  }
+
+  .app-main {
+    height: calc(100vh - var(--hdr-h));
+  }
+}

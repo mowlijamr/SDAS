@@ -1,0 +1,47 @@
+:root {
+  --brand-primary: #3b5bff;
+  --card-radius: 14px;
+  --soft-border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.card-soft {
+  border-radius: var(--card-radius);
+  border: var(--soft-border);
+}
+
+.icon-pill {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--brand-primary);
+  font-size: 1rem;
+}
+
+/* List cards */
+.list-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #f6f8ff; /* very light blue to match your mock */
+  border: var(--soft-border);
+}
+
+/* Status dot for devices */
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #e11d48; /* red by default (offline) */
+}
+.status-dot.online {
+  background: #16a34a; /* green */
+}

@@ -1,0 +1,385 @@
+// .rtm-alt {
+//   padding-block: 8px 24px;
+// }
+
+// .live-dot {
+//   width: 10px;
+//   height: 10px;
+//   border-radius: 50%;
+//   background: #16a34a;
+//   box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+//   animation: pulse 1.6s infinite;
+// }
+
+// @keyframes pulse {
+//   0% {
+//     box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+//   }
+//   70% {
+//     box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+//   }
+//   100% {
+//     box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+//   }
+// }
+
+// .scale-card {
+//   border-radius: 16px;
+//   border: 1px solid rgba(0, 0, 0, 0.06);
+//   background: #ffffff;
+//   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 20px rgba(0, 0, 0, 0.06),
+//     0 16px 40px rgba(0, 0, 0, 0.04);
+// }
+
+// .scale-icon {
+//   width: 34px;
+//   height: 34px;
+//   border-radius: 10px;
+//   display: grid;
+//   place-items: center;
+//   background: #eef2ff;
+//   color: #3730a3;
+//   font-size: 1.05rem;
+// }
+
+// .scale-title {
+//   font-size: 1.25rem;
+//   font-weight: 700;
+//   line-height: 1.2;
+// }
+
+// .badge-soft-success {
+//   background: #d1fae5;
+//   color: #065f46;
+//   font-weight: 600;
+//   border-radius: 12px;
+// }
+
+// .badge-soft-secondary {
+//   background: #e5e7eb;
+//   color: #374151;
+//   font-weight: 600;
+//   border-radius: 12px;
+// }
+
+// .meta-label {
+//   color: #6b7280;
+//   font-size: 0.85rem;
+// }
+// .meta-value {
+//   color: #111827;
+//   font-size: 0.95rem;
+// }
+
+// .live-reading {
+//   display: flex;
+//   align-items: baseline;
+//   gap: 8px;
+//   margin: 8px 0 6px;
+// }
+// .live-reading .value {
+//   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+//   font-weight: 900;
+//   letter-spacing: 0.5px;
+// }
+// .live-reading .unit {
+//   color: #6b7280;
+//   font-weight: 600;
+//   font-size: 0.95rem;
+// }
+
+// .accum-wrap {
+//   display: grid;
+//   grid-template-columns: 1fr auto;
+//   gap: 6px;
+//   align-items: center;
+// }
+// .accum-label {
+//   color: #6b7280;
+//   font-size: 0.85rem;
+// }
+// .accum-bar {
+//   grid-column: 1 / -1;
+//   height: 10px;
+//   border-radius: 999px;
+//   background: #f1f5f9;
+//   overflow: hidden;
+// }
+// .accum-fill {
+//   height: 100%;
+//   background: linear-gradient(90deg, #3b82f6, #22c55e);
+//   width: 0%;
+//   transition: width 0.4s ease;
+// }
+// .accum-value {
+//   font-weight: 800;
+//   font-size: 1.3rem;
+//   line-height: 1.2;
+// }
+
+// .legend {
+//   display: flex;
+//   gap: 16px;
+//   align-items: center;
+//   flex-wrap: wrap;
+// }
+// .legend-item {
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+//   font-size: 0.9rem;
+//   color: #374151;
+// }
+// .legend-dot {
+//   width: 12px;
+//   height: 12px;
+//   border-radius: 50%;
+//   border: 2px solid #e5e7eb;
+//   background: #e5e7eb;
+// }
+// .legend-dot.on {
+//   background: #22c55e;
+//   border-color: #16a34a;
+// }
+// .legend-dot.idle {
+//   background: #f59e0b;
+//   border-color: #d97706;
+// }
+// .legend-dot.error {
+//   background: #ef4444;
+//   border-color: #b91c1c;
+// }
+
+// button,
+// .btn {
+//   min-height: 42px;
+// }
+
+// .kpi-card {
+//   border-radius: 14px;
+//   border: 1px solid rgba(0, 0, 0, 0.06);
+//   background: #fff;
+// }
+// .kpi-icon {
+//   width: 44px;
+//   height: 44px;
+//   border-radius: 12px;
+//   display: grid;
+//   place-items: center;
+//   font-size: 1.1rem;
+// }
+// .kpi-label {
+//   font-size: 0.85rem;
+//   color: #6b7280;
+// }
+// .kpi-value {
+//   font-size: 1.6rem;
+//   font-weight: 800;
+// }
+// .kpi-on .kpi-icon {
+//   background: #dcfce7;
+//   color: #166534;
+// }
+// .kpi-idle .kpi-icon {
+//   background: #e5e7eb;
+//   color: #374151;
+// }
+// .kpi-error .kpi-icon {
+//   background: #fee2e2;
+//   color: #991b1b;
+// }
+
+/* Layout wrapper */
+.rtm-alt {
+  padding-block: 8px 24px;
+}
+
+/* Live dot (animated) */
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+  }
+}
+
+/* ---------------- Card base ---------------- */
+.scale-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    border-color 0.18s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 20px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.04);
+
+  /* removed left accent/shadow */
+  border-left: none;
+}
+.scale-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08), 0 18px 44px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------------- Header band (custom colors) ---------------- */
+/* Set global defaults (can override via theme or parent container) */
+:root {
+  --rtm-head-bg: #1d4ed8; /* header background */
+  --rtm-head-fg: #ffffff; /* header text/icon color */
+}
+
+/* You can also color by state if you want */
+.scale-card.card-active {
+  --rtm-head-bg: #1d4ed8;
+  --rtm-head-fg: #ffffff;
+}
+.scale-card.card-inactive {
+  --rtm-head-bg: #1d4ed8;
+  --rtm-head-fg: #ffffff;
+}
+
+.card-head {
+  padding: 12px 16px;
+  background: var(--rtm-head-bg);
+  color: var(--rtm-head-fg);
+  /* remove the attached divider line under header */
+  border-bottom: none;
+}
+
+/* Title chunk */
+.scale-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.2px;
+  color: var(--rtm-head-fg); /* ensure readable on header bg */
+}
+
+/* Icon pill (invert for header contrast) */
+.scale-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--rtm-head-fg);
+  backdrop-filter: saturate(120%) brightness(110%);
+}
+
+/* Chips below header */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+
+/* Status badges (unchanged) */
+.badge-soft-success {
+  background: #198249;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.badge-soft-secondary {
+  background: #e5e7eb;
+  color: #374151;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+/* Meta labels/values */
+.meta-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+.meta-value {
+  color: #111827;
+  font-size: 0.95rem;
+}
+
+/* Live reading (big number) */
+.live-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+.live-reading .value {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+.live-reading .unit {
+  color: #6b7280;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ---------------- Accumulated progress ---------------- */
+.accum-wrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.accum-label {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+.accum-bar {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+
+  /* remove any shadow on the bar */
+  box-shadow: none;
+}
+.accum-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #22c55e);
+  width: 0%;
+  transition: width 0.4s ease;
+
+  /* ensure no left "glow"/shadow */
+  box-shadow: none;
+}
+.accum-value {
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+/* Touch targets */
+button,
+.btn {
+  min-height: 42px;
+}

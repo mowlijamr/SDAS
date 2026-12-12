@@ -1,0 +1,147 @@
+<div *ngIf="store.customer$ | async as c">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-location-dot text-primary fs-5"></i>
+                <h5 class="mb-0 fw-semibold text-dark">Locations</h5>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="loadPage()">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+                <button class="btn btn-sm btn-primary" (click)="openAdd()">
+                    <i class="fa fa-plus me-1"></i> Add Location
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Controls -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search locations..."
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText=''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width:140px" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="5">5 Rows</option>
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="rounded-3 overflow-hidden position-relative" [ngStyle]="{'min-height': loading ? '300px' : 'auto'}">
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger m-3">
+                {{ errorMessage }}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">S.NO</th>
+                            <th class="px-4 py-3">Location Name</th>
+                            <th class="px-4 py-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let loc of c.locations; let i = index">
+                            <td class="px-4 py-3 fw-medium">{{ i+1 }}</td>
+                            <td class="px-4 py-3 fw-medium">{{ loc.locationName }}</td>
+                            <td class="px-4 py-3 text-end ">
+                                <div class="actions-inline">
+                                    <button class="icon-btn" title="Delete" (click)="onDelete(loc)">
+                                        <i class="fa fa-trash text-danger"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="!c.locations || c.locations.length === 0">
+                            <td colspan="2" class="text-center py-4 text-muted">No locations available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination (client-side) -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted text-decoration-none d-flex align-items-center gap-2"
+                [disabled]="currentPage <= 1" (click)="onPageChange(currentPage - 1)">
+                <i class="fa fa-chevron-left"></i> Previous
+            </button>
+
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <button *ngIf="item.page !== '...'" type="button"
+                        class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle"
+                        [class.pagination-active]="item.isActive"
+                        [ngClass]="!item.isActive ? 'bg-transparent border-0' : ''" style="width:40px; height:40px"
+                        (click)="onPageChange(+item.page)">
+                        <span class="fw-medium small" [class.text-dark]="item.isActive"
+                            [class.text-muted]="!item.isActive">
+                            {{ item.page }}
+                        </span>
+                    </button>
+                    <div *ngIf="item.page === '...'" class="d-flex align-items-center justify-content-center"
+                        style="width:40px; height:40px;">
+                        <span class="fw-medium text-muted small">...</span>
+                    </div>
+                </ng-container>
+            </div>
+
+            <button class="btn btn-link text-decoration-none d-flex align-items-center gap-2"
+                [disabled]="currentPage >= totalPages" (click)="onPageChange(currentPage + 1)">
+                Next <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Location Modal -->
+<div class="modal fade" id="addLocationModal" tabindex="-1" aria-labelledby="addLocationModalLabel" aria-hidden="true"
+    #addLocationModalRef>
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form #addForm="ngForm" (ngSubmit)="onAddLocationSubmit(addForm)">
+                <div class="modal-header">
+                    <h6 class="modal-title" id="addLocationModalLabel">
+                        <i class="fa fa-location-dot text-primary me-2"></i> Add Location
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <label class="form-label">Location Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="locationName" [(ngModel)]="newLocation.locationName"
+                        required maxlength="120" placeholder="e.g., Plant 1 - Bangalore" #locNameModel="ngModel" />
+                    <div class="text-danger small mt-1"
+                        *ngIf="(addForm.submitted || locNameModel.touched) && locNameModel.invalid">
+                        Location name is required (max 120 chars).
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="savingAdd || addForm.invalid">
+                        {{ savingAdd ? 'Saving…' : 'Save Location' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

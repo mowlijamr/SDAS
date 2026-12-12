@@ -1,0 +1,37 @@
+<div class="customer-view py-3">
+    <div *ngIf="loading" class="card p-4 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="spinner-border text-primary" role="status"></span>
+            <span>Loading customer…</span>
+        </div>
+    </div>
+    <!-- Header -->
+    <div *ngIf="!loading" class="header d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+        <div class="info">
+            <h3 class="title mb-0">{{ custmerData.companyName}}</h3>
+            <small class="subtitle text-muted">Customer Details & Management</small>
+        </div>
+
+        <div class="actions d-flex flex-wrap gap-2">
+            <button class="btn btn-primary btn-sm" (click)="addMachine()">Add Machine</button>
+            <button class="btn btn-outline-primary btn-sm" (click)="linkDevice()">Link Device</button>
+            <button class="btn btn-outline-secondary btn-sm" (click)="editCustomer()">Edit Customer</button>
+            <a class="btn btn-light btn-sm back-btn" routerLink="/app/customers">← Back</a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul *ngIf="!loading" class="nav nav-tabs sticky-top bg-white pt-2 shadow-sm" style="top:64px; z-index: 1;">
+        <li class="nav-item"><a class="nav-link" routerLink="overview" routerLinkActive="active">Overview</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="devices" routerLinkActive="active">Devices</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="machines" routerLinkActive="active">Machines</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="users" routerLinkActive="active">Users</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="billing" routerLinkActive="active">Billing</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="locations" routerLinkActive="active">Locations</a></li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div *ngIf="!loading" class="tab-content">
+        <router-outlet></router-outlet>
+    </div>
+</div>

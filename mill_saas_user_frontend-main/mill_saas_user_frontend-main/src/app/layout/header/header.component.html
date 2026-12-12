@@ -1,0 +1,131 @@
+<header class="topbar container-fluid d-flex align-items-center justify-content-between px-3 bg-white shadow-sm">
+    <!-- Mobile menu -->
+    <button class="btn btn-outline-primary d-md-none btn-icon" type="button" data-bs-toggle="offcanvas"
+        data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- Search -->
+    <form class="header-search flex-grow-1 mx-2 mx-md-3" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="input-group search-group">
+            <span class="input-group-text">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input class="form-control" type="search" formControlName="query"
+                placeholder="Search machines, devices..." />
+        </div>
+    </form>
+
+    <!-- User dropdown -->
+    <div class="d-flex align-items-center gap-2">
+        <div class="dropdown">
+            <button class="user-pill d-flex align-items-center gap-2 px-2 px-md-3 py-1 rounded-pill" type="button"
+                id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="avatar rounded-circle">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <span class="fw-medium d-none d-sm-inline small text-truncate user-name">
+                    {{ user.name || 'User' }}
+                </span>
+                <i class="fa-solid fa-chevron-down small d-none d-sm-inline"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenuButton">
+                <li class="dropdown-header small text-muted">
+                    Signed in as<br />
+                    <strong class="text-dark">{{ user.email || user.name || 'User' }}</strong>
+                </li>
+                <li>
+                    <hr class="dropdown-divider" />
+                </li>
+                <li>
+                    <button class="dropdown-item" type="button" (click)="openChangePasswordModal()">
+                        <i class="fa-solid fa-key me-2"></i> Change password
+                    </button>
+                </li>
+                <li>
+                    <button class="dropdown-item text-danger" type="button" (click)="logout()">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Sign out
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<!-- Change Password Overlay (custom, not Bootstrap modal) -->
+<div class="cp-overlay" *ngIf="showChangePasswordModal">
+    <div class="cp-dialog">
+        <div class="cp-card">
+            <div class="cp-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0">
+                    <i class="fa-solid fa-key me-2"></i>
+                    Change Password
+                </h5>
+                <button type="button" class="btn-close" aria-label="Close"
+                    (click)="closeChangePasswordModal()"></button>
+            </div>
+
+            <form [formGroup]="changePasswordForm" (ngSubmit)="submitChangePassword()">
+                <div class="cp-body">
+                    <div class="alert alert-danger py-2 mb-3" *ngIf="cpError">
+                        {{ cpError }}
+                    </div>
+                    <div class="alert alert-success py-2 mb-3" *ngIf="cpSuccess">
+                        {{ cpSuccess }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Current password</label>
+                        <input type="password" class="form-control" formControlName="currentPassword"
+                            placeholder="Enter current password" />
+                        <div class="text-danger small mt-1" *ngIf="changePasswordForm.controls['currentPassword'].touched &&
+                        changePasswordForm.controls['currentPassword'].invalid">
+                            Current password is required (min 8 characters).
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">New password</label>
+                        <input type="password" class="form-control" formControlName="newPassword"
+                            placeholder="Enter new password" />
+                        <div class="text-danger small mt-1" *ngIf="changePasswordForm.controls['newPassword'].touched &&
+                        changePasswordForm.controls['newPassword'].invalid">
+                            New password must be at least 8 characters.
+                        </div>
+                    </div>
+
+                    <div class="mb-1">
+                        <label class="form-label">Confirm new password</label>
+                        <input type="password" class="form-control" formControlName="confirmNewPassword"
+                            placeholder="Re-enter new password" />
+                        <div class="text-danger small mt-1" *ngIf="changePasswordForm.controls['confirmNewPassword'].touched &&
+                        changePasswordForm.controls['confirmNewPassword'].invalid">
+                            Please confirm your new password.
+                        </div>
+                    </div>
+
+                    <div class="text-danger small mt-1" *ngIf="passwordMismatch">
+                        New password and confirm password do not match.
+                    </div>
+                </div>
+
+                <div class="cp-footer d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary" [disabled]="cpLoading"
+                        (click)="closeChangePasswordModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="cpLoading || changePasswordForm.invalid">
+                        <span *ngIf="!cpLoading">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save
+                        </span>
+                        <span *ngIf="cpLoading">
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                            Saving...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,259 @@
+<div class="edit-machine" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+            <h2 class="title mb-0">{{ step === 1 ? 'Edit Machine' : 'Configure Machine' }}</h2>
+            <div class="subtitle text-muted">
+                {{ step === 1 ? 'Update device and machine details' : 'Update communication parameters and address
+                mapping' }}
+            </div>
+        </div>
+        <button class="btn btn-light btn-sm" (click)="cancel()">◀ Back</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <div *ngIf="step === 1" class="step1" [formGroup]="f1">
+        <div class="card p-3 mb-3">
+            <div class="section-title">Device configuration</div>
+            <div class="section-subtitle">Linked device for this machine</div>
+            <div class="mt-3">
+                <label class="form-label">Linked Device <span class="text-danger">*</span></label>
+                <select class="form-select form-control-lg" formControlName="linkedDevice"
+                    [class.is-invalid]="isInvalid(f1,'linkedDevice')">
+                    <option [ngValue]="null" disabled>Select device…</option>
+                    <option *ngFor="let d of deviceOptions" [ngValue]="d">
+                        {{ d.deviceId }} ({{ d.serialNumber || 'no-serial' }})
+                    </option>
+                </select>
+                <div class="invalid-feedback">Please select a device.</div>
+            </div>
+        </div>
+
+        <div class="card p-3">
+            <div class="section-title">Machine Information</div>
+            <div class="section-subtitle">Basic details for your machine</div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <label class="form-label">Machine Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" formControlName="name" placeholder="e.g., Weigh Feeder #7"
+                        [class.is-invalid]="isInvalid(f1,'name')">
+                    <div class="invalid-feedback">Machine name is required.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Location <span class="text-danger">*</span></label>
+                    <select class="form-select" formControlName="location"
+                        [class.is-invalid]="isInvalid(f1,'location')">
+                        <option [ngValue]="''" disabled>Select location…</option>
+                        <option *ngFor="let l of locationOptions" [ngValue]="l">{{ l }}</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a location.</div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-control" formControlName="description"
+                        placeholder="Short description">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Maximum Capacity</label>
+                    <input type="number" class="form-control" formControlName="maxCapacity" placeholder="e.g., 2000">
+                    <div class="form-text">Optional — engineering unit below.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Unit <span class="text-danger">*</span></label>
+                    <select class="form-select" formControlName="unit" [class.is-invalid]="isInvalid(f1,'unit')">
+                        <option *ngFor="let u of unitOptions" [ngValue]="u">{{ u }}</option>
+                    </select>
+                    <div class="invalid-feedback">Please choose a unit.</div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Image</label>
+                    <div class="upload-wrap d-flex gap-3 align-items-center">
+                        <input type="file" accept="image/*,.pdf" (change)="onFile($event)">
+                        <div class="preview" *ngIf="imgPreview; else placeholder">
+                            <img [src]="imgPreview" alt="preview"
+                                style="max-width: 160px; max-height: 120px; object-fit: cover;">
+                        </div>
+                        <ng-template #placeholder>
+                            <div class="placeholder text-muted small">
+                                <i class="fa-regular fa-image me-1"></i> JPEG/PNG/PDF
+                            </div>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer d-flex justify-content-between mt-3">
+            <button class="btn btn-light px-4" (click)="cancel()">Cancel</button>
+            <button class="btn btn-primary px-4" (click)="next()">NEXT</button>
+        </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div *ngIf="step === 2" class="step2" [formGroup]="f2">
+        <div class="card p-3">
+            <div class="section-title">Configure Machine</div>
+            <div class="section-subtitle">Communication & address mapping</div>
+
+            <div class="row g-3 mt-2">
+                <!-- Host / IP -->
+                <div class="col-md-6">
+                    <label class="form-label">Host/IP Address <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" formControlName="host" placeholder="192.168.10.55"
+                        [class.is-invalid]="isInvalid(f2,'host')" />
+                    <div class="invalid-feedback">Enter a valid IP or hostname.</div>
+                </div>
+
+                <!-- Port -->
+                <div class="col-md-3">
+                    <label class="form-label">Port <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" formControlName="port" placeholder="502"
+                        [class.is-invalid]="isInvalid(f2,'port')" />
+                    <div class="invalid-feedback">Enter a valid port (1–65535).</div>
+                </div>
+
+                <!-- Function code picker -->
+                <div class="col-12">
+                    <label class="form-label">Add Function Code</label>
+                    <div class="d-flex gap-2">
+                        <select class="form-select w-auto" formControlName="functionCodeSelect">
+                            <option value="">Select…</option>
+                            <option *ngFor="let f of availableFuncOptions" [ngValue]="f.value">
+                                {{ f.label }}
+                            </option>
+                        </select>
+                        <button type="button" class="btn btn-outline-primary btn-sm" (click)="addFuncFromSelect()"
+                            [disabled]="!canAddFunction">
+                            Add
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        You can add up to 4 function blocks; each block can have multiple field mappings.
+                    </div>
+                </div>
+
+                <!-- Selected function blocks -->
+                <div class="col-12" formArrayName="functionBlocks">
+                    <div *ngFor="let fg of functionBlocks.controls; let i = index" [formGroupName]="i"
+                        class="border rounded p-3 mb-3">
+
+                        <!-- Function header -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex flex-wrap gap-3">
+                                <div>
+                                    <label class="form-label mb-1">Function</label>
+                                    <input class="form-control" formControlName="name" readonly>
+                                </div>
+                                <div>
+                                    <label class="form-label mb-1">Code</label>
+                                    <input class="form-control" formControlName="code" readonly>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFuncAt(i)">
+                                Remove
+                            </button>
+                        </div>
+
+                        <!-- Field mappings inside this function block -->
+                        <div formArrayName="fields">
+                            <div *ngFor="let fieldGroup of getFields(i).controls; let j = index" [formGroupName]="j"
+                                class="row g-2 align-items-end mb-2">
+
+                                <!-- Field name -->
+                                <div class="col-md-3">
+                                    <label class="form-label mb-1">Field</label>
+                                    <select class="form-select" formControlName="fieldName"
+                                        [class.is-invalid]="invalidFieldAt(i, j, 'fieldName')">
+                                        <option value="">Select field…</option>
+                                        <option *ngFor="let opt of getFieldOptionsFor(i, j)" [ngValue]="opt.value">
+                                            {{ opt.label }}
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback">Field is required.</div>
+                                </div>
+
+                                <!-- Start address -->
+                                <div class="col-md-3">
+                                    <label class="form-label mb-1">Start Address</label>
+                                    <input type="number" class="form-control" formControlName="startAddress"
+                                        [class.is-invalid]="invalidFieldAt(i, j, 'startAddress')" />
+                                    <div class="invalid-feedback">0–999999.</div>
+                                </div>
+
+                                <!-- Count -->
+                                <div class="col-md-2">
+                                    <label class="form-label mb-1">Count</label>
+                                    <input type="number" class="form-control" formControlName="count"
+                                        [class.is-invalid]="invalidFieldAt(i, j, 'count')" />
+                                    <div class="invalid-feedback">1–125.</div>
+                                </div>
+
+                                <!-- Logic -->
+                                <div class="col-md-3">
+                                    <label class="form-label mb-1">Logic</label>
+                                    <select class="form-select" formControlName="logic"
+                                        [class.is-invalid]="invalidFieldAt(i, j, 'logic')">
+                                        <option value="">Select logic…</option>
+                                        <option *ngFor="let opt of logicOptions" [ngValue]="opt.value">
+                                            {{ opt.label }}
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback">Logic is required.</div>
+                                </div>
+
+                                <!-- Remove row -->
+                                <div class="col-md-1 d-flex">
+                                    <button type="button" class="btn btn-outline-danger btn-sm ms-auto"
+                                        *ngIf="getFields(i).length > 1" (click)="removeField(i, j)">
+                                        ✕
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Add mapping row -->
+                            <div class="mt-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addField(i)"
+                                    [disabled]="!canAddField(i)">
+                                    + Add Field Mapping
+                                </button>
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                Registers in these mappings will be used for tags later.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="functionBlocks.length === 0" class="text-muted small">
+                        No function blocks added yet.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer d-flex justify-content-between mt-2">
+                <button class="btn btn-light px-4" (click)="back()">Previous</button>
+                <button class="btn btn-primary px-4" (click)="save()" [disabled]="saving || !isFormValidForSave">
+                    {{ saving ? 'Saving…' : 'Save Changes' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading / Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="d-flex justify-content-center">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">
+            {{ errorMessage }}
+        </div>
+    </div>
+</ng-template>

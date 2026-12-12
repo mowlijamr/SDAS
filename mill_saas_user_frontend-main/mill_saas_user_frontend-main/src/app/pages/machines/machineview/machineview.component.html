@@ -1,0 +1,374 @@
+<div class="machine container-xl" *ngIf="!loading && m; else stateTpl">
+    <!-- Header -->
+    <div class="machine-header d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+        <div class="machine-header-left">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <i class="fa-solid fa-scale-balanced text-primary"></i>
+                <h2 class="mb-0 fw-bold machine-title text-truncate">
+                    {{ m.name }}
+                </h2>
+                <span class="badge-soft" [ngClass]="pillClass(m!.status)">
+                    {{ m!.status | titlecase }}
+                </span>
+            </div>
+            <div class="text-muted machine-subtitle text-truncate">
+                {{ m.line }}
+            </div>
+        </div>
+
+        <div class="machine-header-actions d-flex align-items-center gap-2 flex-wrap">
+            <button
+                class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 flex-fill flex-md-grow-0 justify-content-center"
+                type="button" (click)="openLotModal()">
+                Update Lot
+            </button>
+
+            <button
+                class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 flex-fill flex-md-grow-0 justify-content-center"
+                (click)="back()">
+                <i class="fa-solid fa-chevron-left me-1"></i>Back to Machines
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs mb-3">
+        <button class="tab" [class.active]="tab === 'overview'" (click)="switchTab('overview')">
+            Overview
+        </button>
+        <button class="tab" [class.active]="tab === 'mapping'" (click)="switchTab('mapping')">
+            Mapping
+        </button>
+        <button class="tab" [class.active]="tab === 'realtime'" (click)="switchTab('realtime')">
+            Real-Time Data
+        </button>
+    </div>
+
+    <!-- Content -->
+    <ng-container [ngSwitch]="tab">
+        <!-- OVERVIEW -->
+        <div class="row g-3" *ngSwitchCase="'overview'">
+            <!-- Left: Machine Info + Last Received -->
+            <div class="col-12 col-lg-8">
+                <div class="card-plain p-3 mb-3">
+                    <h5 class="fw-semibold mb-3">Machine Information</h5>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="label">Machine Name</div>
+                            <div class="value">{{ m.name }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="label">Status</div>
+                            <div class="value">
+                                <span class="badge-soft" [ngClass]="pillClass(m!.status)">
+                                    {{ m!.status | titlecase }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="label">Location</div>
+                            <div class="value">
+                                <i class="fa-solid fa-location-dot me-2"></i>{{ m.location || "—" }}
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="label">Capacity</div>
+                            <div class="value">
+                                {{ m.capacity || "—" }} {{ m.unit || "" }}
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="label">Lot Number (Configured)</div>
+                            <div class="value">{{ m.lotNumber || "—" }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="label">Created</div>
+                            <div class="value">
+                                <i class="fa-regular fa-calendar me-2"></i>{{ fmtDate(m.createdAt) }}
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="label">Last Updated</div>
+                            <div class="value">
+                                <i class="fa-solid fa-wave-square me-2"></i>{{ fmtDate(m.updatedAt) }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="my-2" />
+                            <div class="label">Description</div>
+                            <div class="value text-muted">
+                                {{ m.description || "—" }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="label">Linked Device</div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="chip chip-device">{{ m.linkedDevice?.id }}</span>
+                                <span class="badge-soft" [ngClass]="{
+                    'badge-online': m.linkedDevice?.status === 'online',
+                    'badge-offline': m.linkedDevice?.status === 'offline'
+                  }">
+                                    {{ (m.linkedDevice?.status || "offline") | titlecase }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Last Received data -->
+                <div class="card-plain p-3" *ngIf="m.latest as lr">
+                    <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                        <h5 class="fw-semibold mb-0">Last Received</h5>
+                        <div class="small text-muted">
+                            <i class="fa-regular fa-clock me-1"></i>
+                            {{
+                            lr.tsMs
+                            ? (fmtDate(lr.tsMs) + " • " + lastSeenText(lr.tsMs, lr.iso))
+                            : lr.iso
+                            ? (fmtDate(lr.iso) +
+                            " • " +
+                            lastSeenText(undefined, lr.iso))
+                            : "—"
+                            }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="label">Live</div>
+                            <div class="value fw-bold fs-5">
+                                {{ lr.live ?? 0 }} {{ m.unit || "" }}
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="label">Accumulated</div>
+                            <div class="value fw-semibold">
+                                {{ (lr.accumulated ?? 0) | number }}
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="label">Set Value</div>
+                            <div class="value">{{ lr.setValue ?? "—" }}</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="label">Lot No.</div>
+                            <div class="value">#{{ lr.lot ?? "—" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Stats -->
+            <div class="col-12 col-lg-4">
+                <div class="card-plain p-3 stats">
+                    <h5 class="fw-semibold mb-3">Statistics</h5>
+
+                    <div class="stat-tile">
+                        <div class="stat-value">
+                            {{ m.stats?.totalReadings?.toLocaleString() || 0 }}
+                        </div>
+                        <div class="stat-label">Total Readings</div>
+                    </div>
+
+                    <div class="stat-tile">
+                        <div class="stat-value text-success">
+                            {{ (m.stats?.uptimePct ?? 0) }}%
+                        </div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+
+                    <div class="stat-tile">
+                        <div class="stat-value">
+                            {{ m.stats?.monitoring || "—" }}
+                        </div>
+                        <div class="stat-label">Monitoring</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPPING -->
+        <div *ngSwitchCase="'mapping'">
+            <div class="card-plain p-3">
+                <h5 class="fw-semibold mb-2">Modbus Mapping</h5>
+
+                <!-- Connection info -->
+                <div class="row g-3 mb-2" *ngIf="m.comm as cm">
+                    <div class="col-12 col-md-4">
+                        <div class="label">Protocol</div>
+                        <div class="value">
+                            <span class="chip">{{ cm.protocol || "—" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="label">Host</div>
+                        <div class="value"><code>{{ cm.host }}</code></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="label">Port</div>
+                        <div class="value"><code>{{ cm.port }}</code></div>
+                    </div>
+                </div>
+
+                <!-- Function blocks + field-level mappings -->
+                <div class="table-wrap" *ngIf="m.comm?.functionBlocks?.length; else noBlocks">
+                    <div *ngFor="let fb of m.comm!.functionBlocks" class="mb-3 border rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                            <div>
+                                <div class="fw-semibold">{{ fb.name }}</div>
+                                <div class="small text-muted">
+                                    Function Code: {{ fb.code }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="fb.fields.length; else noFields">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Start</th>
+                                        <th>Count</th>
+                                        <th>Logic</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let fld of fb.fields">
+                                        <td>{{ fld.fieldName }}</td>
+                                        <td>{{ fld.startAddress }}</td>
+                                        <td>{{ fld.count }}</td>
+                                        <td>{{ fld.logic || "—" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <ng-template #noFields>
+                            <span class="text-muted small">
+                                No fields configured for this block.
+                            </span>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <ng-template #noBlocks>
+                    <div class="text-muted">No function blocks configured.</div>
+                </ng-template>
+            </div>
+        </div>
+
+        <!-- REAL-TIME -->
+        <div *ngSwitchCase="'realtime'">
+            <div class="card-plain p-3" *ngIf="m.latest as lr; else noLiveTpl">
+                <h5 class="fw-semibold mb-2">Real-Time Data</h5>
+
+                <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <span class="live-dot"></span>
+                    <small class="text-muted">
+                        Last packet:
+                        {{
+                        lr.tsMs
+                        ? (fmtDate(lr.tsMs) + " • " + lastSeenText(lr.tsMs, lr.iso || null))
+                        : lr.iso
+                        ? (fmtDate(lr.iso) +
+                        " • " +
+                        lastSeenText(undefined, lr.iso || null))
+                        : "—"
+                        }}
+                    </small>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="label">Live</div>
+                        <div class="value fw-bold fs-4">
+                            {{ lr.live ?? 0 }} {{ m.unit || "" }}
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="label">Accumulated</div>
+                        <div class="value fw-semibold">
+                            {{ (lr.accumulated ?? 0) | number }}
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="label">Set Value</div>
+                        <div class="value">{{ lr.setValue ?? "—" }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="label">Lot No.</div>
+                        <div class="value">#{{ lr.lot ?? "—" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #noLiveTpl>
+                <div class="card-plain p-3">
+                    <h5 class="fw-semibold mb-2">Real-Time Data</h5>
+                    <small class="text-muted">No packets received yet.</small>
+                </div>
+            </ng-template>
+        </div>
+    </ng-container>
+</div>
+
+<!-- loading / error state -->
+<ng-template #stateTpl>
+    <div class="container-xl py-4 text-center text-muted" *ngIf="loading">
+        <div class="spinner-border mb-3"></div>
+        <div>Loading machine…</div>
+    </div>
+    <div class="container-xl py-4 text-center text-danger" *ngIf="!loading && error">
+        {{ error }}
+    </div>
+</ng-template>
+
+<!-- ======== UPDATE LOT NUMBER MODAL ======== -->
+<div class="modal-backdrop fade show" *ngIf="showLotModal" (click)="closeLotModal()"></div>
+
+<div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showLotModal">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header py-2">
+                <h5 class="modal-title">Update Lot Number</h5>
+                <button type="button" class="btn-close" aria-label="Close" (click)="closeLotModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="m" class="mb-2 small text-muted">
+                    <div><strong>Machine ID:</strong> {{ m.id }}</div>
+                    <div>
+                        <strong>Device ID:</strong>
+                        {{ m.linkedDevice?.id || "—" }}
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Lot Number</label>
+                    <select class="form-select" [(ngModel)]="lotForm.lotNumber" [disabled]="lotLoading">
+                        <option value="" disabled>Select active lot...</option>
+                        <option *ngFor="let ln of activeLotNumbers" [value]="ln">
+                            {{ ln }}
+                        </option>
+                    </select>
+                    <small class="text-muted d-block mt-1" *ngIf="lotLoading">Loading active lots...</small>
+                    <small class="text-muted d-block mt-1" *ngIf="!lotLoading">Only ACTIVE lots are shown</small>
+                </div>
+                <div *ngIf="lotError" class="text-danger small">
+                    {{ lotError }}
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-light btn-sm" (click)="closeLotModal()" [disabled]="updatingLot">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="saveLotNumber()" [disabled]="updatingLot">
+                    {{ updatingLot ? "Saving…" : "Save" }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

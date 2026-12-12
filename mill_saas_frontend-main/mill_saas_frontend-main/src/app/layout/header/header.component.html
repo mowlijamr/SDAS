@@ -1,0 +1,26 @@
+<nav class="navbar bg-white shadow-sm px-3" style="height: 64px;">
+    <!-- Left: Hamburger (mobile) + Logo + Title -->
+    <div class="d-flex align-items-center gap-2">
+        <!-- Hamburger (only on < md) -->
+        <button class="btn btn-link p-0 me-2 d-md-none" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+            <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+
+        <!-- Logo + Title -->
+        <div class="p-3 d-flex align-items-center gap-2">
+            <img src="/assets/logo.png" alt="Logo" style="height: 32px;" />
+            <span class="fw-semibold">Admin Panel</span>
+        </div>
+    </div>
+
+    <!-- Right: User + Logout -->
+    <div class="ms-auto d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-regular fa-circle-user fs-4 text-secondary"></i>
+            <span class="fw-medium d-none d-sm-inline">{{username}}</span>
+        </div>
+        <button class="btn btn-link text-danger fs-5 p-0" title="Sign Out" (click)="onLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </div>
+</nav>

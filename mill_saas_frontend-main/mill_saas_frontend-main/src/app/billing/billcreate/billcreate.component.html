@@ -1,0 +1,141 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">{{ isEdit ? 'Edit Invoice' : 'Create Invoice' }}</h4>
+                    <small class="text-muted">
+                        {{ isEdit ? 'Update billing details' : 'Create a new invoice' }}
+                    </small>
+                </div>
+                <button type="button"
+                    class="btn btn-outline-secondary rounded-pill d-flex align-items-center gap-2 px-3"
+                    (click)="cancel()">
+                    <i class="fa fa-arrow-left"></i><span>Back to Billing</span>
+                </button>
+            </div>
+
+            <div *ngIf="errorMsg" class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                <i class="fa fa-circle-exclamation"></i>
+                <div>{{ errorMsg }}</div>
+            </div>
+            <div class="mb-4 p-3 border rounded-3 bg-light">
+                <h6 class="fw-semibold mb-3"><i class="fa-regular fa-calendar me-2"></i>Invoice Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Customer*</label>
+                        <ng-container *ngIf="customerLocked; else editableCustomer">
+                            <div class="readonly-field form-control d-flex align-items-center">
+                                <i class="fa-regular fa-building me-2 text-primary"></i>
+                                <span class="text-truncate">{{ lockedCustomerName }}</span>
+                            </div>
+                            <input type="hidden" formControlName="customerId" />
+                        </ng-container>
+                        <ng-template #editableCustomer>
+                            <div class="ac-wrap">
+                                <i class="fa fa-search ac-icon text-muted"></i>
+
+                                <input class="form-control ac-input" [formControl]="customerQueryCtrl"
+                                    placeholder="Start typing customer name…" (focus)="openDropdown()"
+                                    (blur)="closeDropdownSoon()" (keydown)="onCustomerKeydown($event)" />
+                                <ul class="ac-dropdown" *ngIf="showCustomerDropdown && filteredCustomers.length">
+                                    <li *ngFor="let c of filteredCustomers; let i = index" class="ac-item"
+                                        [class.active]="i === highlightedIndex" (mousedown)="selectCustomer(c)">
+                                        <i class="fa-regular fa-building me-2 text-primary"></i>
+                                        <span class="name">{{ c.name }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <input type="hidden" formControlName="customerId" />
+                            <div class="invalid-feedback d-block" *ngIf="f.customerId.touched && f.customerId.invalid">
+                                Please choose a valid customer from the list.
+                            </div>
+                        </ng-template>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Bill Date*</label>
+                        <input type="date" class="form-control" formControlName="billDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Period From*</label>
+                        <input type="date" class="form-control" formControlName="periodFrom" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Period To*</label>
+                        <input type="date" class="form-control"
+                            [class.is-invalid]="form.errors?.['invalidPeriod'] && form.get('periodTo')?.touched"
+                            formControlName="periodTo" />
+                        <div class="invalid-feedback d-block"
+                            *ngIf="form.errors?.['invalidPeriod'] && form.get('periodTo')?.touched">
+                            Period To cannot be earlier than Period From
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4 p-3 border rounded-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-semibold mb-0"><i class="fa-solid fa-list me-2"></i>Line Items</h6>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" (click)="addItem()">
+                        <i class="fa fa-plus me-1"></i> Add Item
+                    </button>
+                </div>
+                <div formArrayName="items">
+                    <div class="row g-3 align-items-end mb-3"
+                        *ngFor="let grp of items.controls; let i = index; trackBy: trackItem" [formGroupName]="i">
+                        <div class="col-md-3">
+                            <label class="form-label">Plan Name*</label>
+                            <input type="text" class="form-control" formControlName="planName"
+                                placeholder="Plan name" />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Description*</label>
+                            <input type="text" class="form-control" formControlName="description"
+                                placeholder="Describe the line item" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Quantity*</label>
+                            <input type="number" class="form-control" formControlName="quantity" min="1" />
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end justify-content-between">
+                            <div class="w-100 me-2">
+                                <label class="form-label">Unit Price*</label>
+                                <input type="number" class="form-control" formControlName="unitPrice" min="0" />
+                            </div>
+                            <button type="button" class="btn btn-link text-danger ms-1 mt-auto" (click)="removeItem(i)"
+                                [disabled]="items.length === 1">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4 p-3 border rounded-3 bg-light">
+                <h6 class="fw-semibold mb-3"><i class="fa-solid fa-percent me-2"></i>Tax Configuration</h6>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="radio" formControlName="taxType" [value]="'IGST'" />
+                        <span>IGST (18%) – Interstate</span>
+                    </label>
+                    <label class="form-check d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="radio" formControlName="taxType" [value]="'CGST_SGST'" />
+                        <span>CGST + SGST (9% + 9%) – Intrastate</span>
+                    </label>
+                </div>
+                <div class="text-end fw-semibold">
+                    <div>Subtotal: ₹ {{ subtotal | number:'1.2-2' }}</div>
+                    <div>Tax (18%): ₹ {{ taxAmount | number:'1.2-2' }}</div>
+                    <div>Total: <span class="h5">₹ {{ total | number:'1.2-2' }}</span></div>
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="text-end">
+                    <button type="button" class="btn btn-light rounded-pill px-4 me-2"
+                        (click)="cancel()">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4" [disabled]="saving">
+                        {{ saving ? 'Saving…' : (isEdit ? 'Update Invoice' : 'Create Invoice') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

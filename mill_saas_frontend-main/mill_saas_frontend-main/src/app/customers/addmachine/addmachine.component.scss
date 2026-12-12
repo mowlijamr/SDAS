@@ -1,0 +1,101 @@
+.add-machine {
+  .page-header {
+    text-align: center;
+    margin: 10px 0 16px;
+    .back-btn {
+      position: absolute;
+      left: 24px;
+      top: 16px;
+      border-radius: 10px;
+    }
+    .title {
+      font-weight: 800;
+      margin: 0;
+    }
+    .subtitle {
+      font-size: 1.05rem;
+      margin-top: 0.25rem;
+    }
+  }
+
+  .card {
+    border-radius: 0.9rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .section-title {
+    font-weight: 700;
+    color: #111827;
+  }
+  .section-subtitle {
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+
+  .footer {
+    margin-top: 16px;
+  }
+
+  .upload-wrap {
+    display: grid;
+    gap: 0.5rem;
+    input[type="file"] {
+      width: 260px;
+    }
+    .preview {
+      width: 140px;
+      height: 100px;
+      border: 1px dashed #d1d5db;
+      border-radius: 0.5rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    .placeholder {
+      width: 140px;
+      height: 100px;
+      border: 1px dashed #d1d5db;
+      border-radius: 0.5rem;
+      display: grid;
+      place-items: center;
+      color: #9ca3af;
+      i {
+        font-size: 22px;
+      }
+    }
+  }
+
+  .selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    .chip {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      .chip-close {
+        border: 0;
+        background: transparent;
+        line-height: 1;
+        font-size: 16px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .center-flex {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,75 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center" style="
+    background: url('/assets/img/loginbg.svg') no-repeat center center fixed;
+    background-size: cover;
+  ">
+    <!-- Dark overlay -->
+    <div class="overlay"></div>
+
+    <!-- Login Card -->
+    <div class="login-card card shadow-lg p-4">
+        <div class="text-center mb-4">
+            <img src="../../../assets/logo.png" alt="logo" style="height: 45px" />
+            <h3 class="fw-bold mb-1">SDAS</h3>
+            <p class="text-muted">Sign in to your Account</p>
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        <div *ngIf="service.lastError" class="text-danger small mt-2 text-center">
+            {{ service.lastError }}
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="d-grid gap-3">
+            <!-- Email -->
+            <div>
+                <label class="form-label">Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                    <input type="email" class="form-control" formControlName="email" placeholder="john@company.com" />
+                </div>
+                <div class="text-danger small" *ngIf="
+            form.controls['email'].touched && form.controls['email'].invalid
+          ">
+                    Provide a valid email address.
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                    <input [type]="hidePassword ? 'password' : 'text'" class="form-control" formControlName="password"
+                        placeholder="••••••••" />
+                    <button type="button" class="btn btn-outline-secondary" (click)="togglePassword()">
+                        <i class="fa" [ngClass]="hidePassword ? 'fa-eye' : 'fa-eye-slash'"></i>
+                    </button>
+                </div>
+                <div class="text-danger small" *ngIf="
+            form.controls['password'].touched &&
+            form.controls['password'].invalid
+          ">
+                    Password must be at least 8 characters.
+                </div>
+            </div>
+
+            <!-- Forgot -->
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" />
+                    <label class="form-check-label small" for="rememberMe">
+                        Remember me
+                    </label>
+                </div>
+                <!-- use routerLink instead of plain href -->
+                <a class="small text-decoration-none" routerLink="/auth/forgetpwd">Forgot Password?</a>
+            </div>
+
+            <!-- Sign in -->
+            <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="form.invalid || service.Uploading">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>
+                <span *ngIf="!service.Uploading">Sign in</span>
+                <span *ngIf="service.Uploading" class="spinner-border spinner-border-sm"></span>
+            </button>
+        </form>
+    </div>
+</div>

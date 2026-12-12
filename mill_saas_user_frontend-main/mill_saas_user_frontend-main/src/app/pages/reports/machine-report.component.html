@@ -1,0 +1,261 @@
+<div class="machine-reports container-xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <a class="back-link" routerLink="/app/reports">
+        <i class="fa-solid fa-arrow-left me-2"></i>Reports
+      </a>
+      <h2 class="fw-bold mt-2 mb-1">Machine Reports</h2>
+      <p class="text-muted mb-0">View verified machine readings and download period reports.</p>
+    </div>
+    <div class="customer-badge" *ngIf="customerName">
+      <span class="text-muted small">Customer</span>
+      <strong>{{ customerName }}</strong>
+    </div>
+  </div>
+
+  <div *ngIf="loadingMachines" class="state-card" role="status">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+    Loading authorized machines…
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+
+  <ng-container *ngIf="!loadingMachines && machines.length && !demoMode">
+    <section class="report-card mb-4">
+      <div class="section-heading">
+        <div>
+          <h3>Select machine{{ role === 'admin' ? 's' : '' }}</h3>
+          <p>Only machines assigned to your customer account are listed.</p>
+        </div>
+        <button
+          *ngIf="role === 'admin'"
+          class="btn btn-sm btn-outline-primary"
+          type="button"
+          (click)="selectAllMachines()"
+        >
+          Select all authorized machines
+        </button>
+      </div>
+
+      <div class="machine-grid">
+        <label
+          class="machine-option"
+          *ngFor="let machine of machines"
+          [class.selected]="selectedMachineIds.has(machine.machineId)"
+        >
+          <input
+            type="checkbox"
+            [checked]="selectedMachineIds.has(machine.machineId)"
+            (change)="toggleMachine(machine.machineId, $any($event.target).checked)"
+          />
+          <span class="machine-option-copy">
+            <strong>{{ machine.machineName }}</strong>
+            <span>Machine ID: {{ machine.machineId }}</span>
+            <small>Available: {{ availableRange(machine) }}</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="report-card mb-4">
+      <div class="section-heading">
+        <div>
+          <h3>Report period</h3>
+          <p>Dates are interpreted using {{ timeZone }}.</p>
+        </div>
+        <span class="role-badge">{{ role === 'admin' ? 'Administrator' : 'Worker' }}</span>
+      </div>
+
+      <div class="period-actions">
+        <button class="btn btn-primary" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('today')">
+          Today
+        </button>
+        <button class="btn btn-outline-primary" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('lastMonth')">
+          Last Month
+        </button>
+      </div>
+
+      <div *ngIf="role === 'admin'" class="admin-filters">
+        <div class="filter-group">
+          <h4>Monthly report</h4>
+          <div class="filter-row">
+            <label>
+              Month
+              <select class="form-select" [(ngModel)]="selectedMonth">
+                <option *ngFor="let month of months" [ngValue]="month.value">{{ month.label }}</option>
+              </select>
+            </label>
+            <label>
+              Year
+              <select class="form-select" [(ngModel)]="selectedYear">
+                <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+              </select>
+            </label>
+            <button class="btn btn-outline-primary align-self-end" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('month')">
+              Generate monthly
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Half-month report</h4>
+          <div class="period-actions">
+            <button class="btn btn-outline-secondary" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('firstHalf')">
+              First half · 1–15
+            </button>
+            <button class="btn btn-outline-secondary" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('secondHalf')">
+              Second half · 16–month end
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Custom date and time</h4>
+          <div class="filter-row">
+            <label>
+              From date
+              <input class="form-control" type="date" [(ngModel)]="fromDate" />
+            </label>
+            <label>
+              From time
+              <input class="form-control" type="time" [(ngModel)]="fromTime" />
+            </label>
+            <label>
+              To date
+              <input class="form-control" type="date" [(ngModel)]="toDate" />
+            </label>
+            <label>
+              To time
+              <input class="form-control" type="time" [(ngModel)]="toTime" />
+            </label>
+            <button class="btn btn-outline-primary align-self-end" type="button" [disabled]="loadingReport || !selectedMachineIds.size && !allMachinesSelected" (click)="generateReport('custom')">
+              Generate custom
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="loadingReport" class="state-card mt-3" role="status">
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Preparing authorized machine readings…
+      </div>
+    </section>
+
+    <ng-container *ngIf="report as result">
+      <section class="report-card mb-4">
+        <div class="section-heading">
+          <div>
+            <h3>{{ periodLabel(result.period) }} · {{ result.machines.length }} machine{{ result.machines.length === 1 ? '' : 's' }}</h3>
+            <p>{{ formatDateTime(result.from) }} – {{ formatDateTime(result.to) }} · {{ result.timeZone }}</p>
+          </div>
+          <div class="export-actions">
+            <button class="btn btn-outline-primary" type="button" (click)="previewPdf()">
+              <i class="fa-regular fa-eye me-2"></i>Preview PDF
+            </button>
+            <button class="btn btn-primary" type="button" (click)="downloadPdf()">
+              <i class="fa-solid fa-file-pdf me-2"></i>Download PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="machine-report-block" *ngFor="let machine of result.machines">
+          <div class="machine-report-heading">
+            <div>
+              <h4>{{ machine.machineName }}</h4>
+              <span>Machine ID: {{ machine.machineId }}</span>
+              <span *ngIf="machine.location">Location: {{ machine.location }}</span>
+              <span>Available data: {{ availableRange(machine) }}</span>
+            </div>
+            <div class="report-total">
+              <span>{{ machine.recordCount }} reading(s)</span>
+              <strong>{{ machine.total | number:'1.0-2' }} Kgs total</strong>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table report-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>{{ result.period === 'today' ? 'Hour' : 'Date / Hour' }}</th>
+                  <th class="text-end" *ngFor="let lot of machine.lots">Lot / Production · {{ lot }}</th>
+                  <th class="text-end">Total (Kgs)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of machine.rows">
+                  <td class="hour-cell">{{ row.label }}</td>
+                  <td class="text-end" *ngFor="let lot of machine.lots">
+                    {{ row.lots[lot] | number:'1.0-2' }}
+                  </td>
+                  <td class="text-end fw-semibold">{{ row.total | number:'1.0-2' }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th>TOTAL</th>
+                  <th class="text-end" *ngFor="let lot of machine.lots">
+                    {{ getLotTotal(machine, lot) | number:'1.0-2' }}
+                  </th>
+                  <th class="text-end">{{ machine.total | number:'1.0-2' }}</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+        <p *ngIf="hasNoReadings(result.machines)" class="empty-note mb-0">
+          No readings were available in this period. Zero values are shown; no sample data was added.
+        </p>
+      </section>
+
+      <section *ngIf="previewUrl" class="report-card pdf-preview-card">
+        <div class="section-heading">
+          <div>
+            <h3>PDF preview</h3>
+            <p>Preview of the downloadable report.</p>
+          </div>
+        </div>
+        <iframe [src]="previewUrl" title="Machine report PDF preview"></iframe>
+      </section>
+    </ng-container>
+  </ng-container>
+
+  <section *ngIf="!loadingMachines && demoMode && demoMachine" class="report-card mb-4">
+    <div class="section-heading">
+      <div>
+        <span class="badge text-bg-warning mb-2">DEMO ONLY · NO PRODUCTION DATA</span>
+        <h3>{{ demoMachine.machineName }}</h3>
+        <p>Customer: {{ customerName || 'Demo customer' }}</p>
+        <p>Machine ID: {{ demoMachine.machineId }}</p>
+        <p>Available data period: No readings available</p>
+      </div>
+    </div>
+
+    <div class="alert alert-info" role="status">
+      This demo machine is for checking the Reports interface and PDF layout only. It is not connected to a machine.
+    </div>
+
+    <div class="period-actions mb-3">
+      <button class="btn btn-primary" type="button" disabled>Today report · no readings</button>
+      <button class="btn btn-outline-primary" type="button" disabled>Last Month · no readings</button>
+    </div>
+
+    <div class="export-actions">
+      <button class="btn btn-outline-primary" type="button" (click)="previewSamplePdf()">
+        <i class="fa-regular fa-eye me-2"></i>Preview sample PDF
+      </button>
+      <button class="btn btn-primary" type="button" (click)="downloadSamplePdf()">
+        <i class="fa-solid fa-file-pdf me-2"></i>Download sample PDF
+      </button>
+    </div>
+  </section>
+
+  <section *ngIf="demoMode && previewUrl" class="report-card pdf-preview-card">
+    <div class="section-heading">
+      <div>
+        <h3>Sample PDF preview</h3>
+        <p>Demo template only; all reading cells are blank because no machine data exists.</p>
+      </div>
+    </div>
+    <iframe [src]="previewUrl" title="Demo hourly summary PDF preview"></iframe>
+  </section>
+</div>

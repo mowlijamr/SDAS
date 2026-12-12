@@ -1,0 +1,155 @@
+<div class="link-device" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <!-- Header -->
+    <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+            <h2 class="title mb-0">Link Device</h2>
+            <div class="subtitle text-muted">Device Details &amp; Management</div>
+        </div>
+        <button class="btn btn-light btn-sm ms-3" (click)="back()">
+            ◀ Back to Customers
+        </button>
+    </div>
+
+    <!-- Error banner -->
+    <div *ngIf="errorMessage" class="alert alert-danger my-3">
+        {{ errorMessage }}
+    </div>
+
+    <div class="card p-4">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <!-- Device -->
+            <div class="mb-4">
+                <label class="form-label">Device ID <span class="text-danger">*</span></label>
+                <select class="form-select form-control-lg" formControlName="deviceId"
+                    [class.is-invalid]="isInvalid('deviceId')">
+                    <option value="" disabled>Select device…</option>
+                    <option *ngFor="let d of deviceOptions" [ngValue]="d.deviceId">
+                        {{ d.deviceId }}
+                    </option>
+                </select>
+                <div class="invalid-feedback">Please select a device.</div>
+                <div class="form-text" *ngIf="selectedDeviceRef">
+                    Ref: {{ selectedDeviceRef }}
+                </div>
+            </div>
+
+            <!-- Machines count -->
+            <div class="mb-4">
+                <label class="form-label">Number of Machines (max 8) <span class="text-danger">*</span></label>
+                <select class="form-select form-control-lg" formControlName="numMachines"
+                    [class.is-invalid]="isInvalid('numMachines')">
+                    <option *ngFor="let n of machineCounts" [ngValue]="n">{{ n }}</option>
+                </select>
+                <div class="invalid-feedback">
+                    Please choose how many machines are linked (1–8).
+                </div>
+            </div>
+
+            <!-- Frequency -->
+            <div class="mb-4">
+                <label class="form-label">Frequency (seconds) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control form-control-lg" placeholder="e.g. 5"
+                    formControlName="frequency" [class.is-invalid]="isInvalid('frequency')" min="1" />
+                <div class="form-text">
+                    Sampling/telemetry frequency in seconds (min 30).
+                </div>
+                <div class="invalid-feedback">
+                    Please enter a valid frequency (whole number, minimum 1).
+                </div>
+            </div>
+
+            <!-- ✅ Toggle: Static Ethernet IP -->
+            <div class="form-check form-switch mb-2">
+                <input type="checkbox" class="form-check-input" id="hasStaticIpToggle" formControlName="hasStaticIp" />
+                <label class="form-check-label" for="hasStaticIpToggle">
+                    Set static IP to device
+                </label>
+            </div>
+
+            <!-- ✅ Ethernet network settings (shown only when toggle is ON) -->
+            <div class="mb-3" *ngIf="form.get('hasStaticIp')?.value">
+                <div class="row g-3">
+                    <!-- IP -->
+                    <div class="col-md-4">
+                        <label class="form-label">Ethernet IP (Static)</label>
+                        <input type="text" class="form-control form-control-lg" placeholder="e.g. 192.168.1.10"
+                            formControlName="ethIp" [class.is-invalid]="isInvalid('ethIp')" />
+                        <div class="form-text">
+                            Enter the static IP assigned to this device.
+                        </div>
+                        <div class="invalid-feedback">
+                            Please enter a valid IPv4 address (e.g. 192.168.1.10).
+                        </div>
+                    </div>
+
+                    <!-- Gateway -->
+                    <div class="col-md-4">
+                        <label class="form-label">Gateway</label>
+                        <input type="text" class="form-control form-control-lg" placeholder="e.g. 192.168.1.1"
+                            formControlName="ethGw" [class.is-invalid]="isInvalid('ethGw')" />
+                        <div class="form-text">
+                            Default gateway for the device (optional).
+                        </div>
+                        <div class="invalid-feedback">
+                            Please enter a valid IPv4 address for gateway.
+                        </div>
+                    </div>
+
+                    <!-- Subnet Mask -->
+                    <div class="col-md-4">
+                        <label class="form-label">Subnet Mask</label>
+                        <input type="text" class="form-control form-control-lg" placeholder="e.g. 255.255.255.0"
+                            formControlName="ethMask" [class.is-invalid]="isInvalid('ethMask')" />
+                        <div class="form-text">
+                            Subnet mask for the static IP (optional).
+                        </div>
+                        <div class="invalid-feedback">
+                            Please enter a valid IPv4 address for subnet mask.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location -->
+            <div class="mb-2">
+                <label class="form-label">Location <span class="text-danger">*</span></label>
+                <select class="form-select form-control-lg" formControlName="location"
+                    [class.is-invalid]="isInvalid('location')">
+                    <option value="" disabled>Select location…</option>
+                    <option *ngFor="let l of locationOptions" [ngValue]="l">
+                        {{ l }}
+                    </option>
+                </select>
+                <div class="invalid-feedback">Please select a location.</div>
+            </div>
+
+            <!-- Notes (optional) -->
+            <div class="mb-2">
+                <label class="form-label">Notes</label>
+                <textarea rows="2" class="form-control" formControlName="notes" placeholder="Optional note"></textarea>
+            </div>
+
+            <!-- Footer actions -->
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button" class="btn btn-light px-4" (click)="back()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary px-4" [disabled]="saving">
+                    {{ saving ? 'Linking…' : 'Link Device' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Loading / Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="d-flex align-items-center justify-content-center" style="min-height: 160px">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">
+            {{ errorMessage }}
+        </div>
+    </div>
+</ng-template>

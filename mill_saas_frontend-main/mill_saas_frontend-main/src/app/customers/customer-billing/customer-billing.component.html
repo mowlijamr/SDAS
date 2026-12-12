@@ -1,0 +1,150 @@
+<div *ngIf="store.customer$ | async as c">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3 devices-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-regular fa-file-lines text-primary fs-5"></i>
+                <h5 class="mb-0 fw-semibold text-dark">Billing History</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="loadPage()">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+                <button class="btn btn-sm btn-primary" (click)="createBill(c.id, c.company.companyName)">
+                    <i class="fa-regular fa-file-lines me-1"></i> Add Invocie
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Controls -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search by invoice no, status..."
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText = ''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width: 140px" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="5">5 Rows</option>
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="rounded-3 overflow-hidden position-relative"
+            [ngStyle]="{ 'min-height': loading ? '300px' : 'auto' }">
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger m-3">
+                {{ errorMessage }}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">S.NO</th>
+                            <th class="px-4 py-3">Invoice #</th>
+                            <th class="px-4 py-3">Period</th>
+                            <th class="px-4 py-3 text-end">Amount</th>
+                            <th class="px-4 py-3 text-end">Paid</th>
+                            <th class="px-4 py-3 text-end">Due</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Bill Date</th>
+                            <th class="px-4 py-3 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let inv of c.billing; let i = index">
+                            <td class="px-4 py-3 fw-medium">{{ i + 1 }}</td>
+                            <td class="px-4 py-3 fw-medium text-nowrap">
+                                {{ inv.invoiceNumber }}
+                            </td>
+                            <td class="px-4 py-3 text-nowrap">
+                                {{ inv.periodFrom | date : "d MMM y" }} –
+                                {{ inv.periodTo | date : "d MMM y" }}
+                            </td>
+                            <td class="px-4 py-3 text-end text-nowrap">
+                                {{ inv.totalAmount | currency : "INR" : "symbol" : "1.2-2" }}
+                            </td>
+                            <td class="px-4 py-3 text-end text-nowrap">
+                                {{
+                                inv?.amountPaid ?? 0 | currency : "INR" : "symbol" : "1.2-2"
+                                }}
+                            </td>
+                            <td class="px-4 py-3 text-end text-nowrap">
+                                {{
+                                inv?.amountDue ?? 0 | currency : "INR" : "symbol" : "1.2-2"
+                                }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="badge rounded-pill px-3" [ngClass]="statusBadge(inv.status)">
+                                    {{ prettyStatus(inv.status) }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-nowrap">
+                                {{ inv.billDate | date : "d MMM y" }}
+                            </td>
+                            <td class="px-4 py-3 text-end">
+                                <div class="actions-inline">
+                                    <button class="icon-btn" title="View" (click)="view(inv)">
+                                        <i class="fa fa-eye text-primary"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="!c.billing || c.billing.length === 0">
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                No billing records available
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination (UI only, like Devices) -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color: #6b7280 !important" [disabled]="currentPage <= 1" (click)="onPageChange(currentPage - 1)"
+                aria-label="Previous page">
+                <i class="fa fa-chevron-left"></i> Previous
+            </button>
+
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="d-flex align-items-center justify-content-center"
+                        style="width: 40px; height: 40px">
+                        <span class="fw-medium text-muted small">...</span>
+                    </div>
+                    <button *ngIf="item.page !== '...'" type="button"
+                        class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle fs-14"
+                        [class.pagination-active]="item.isActive"
+                        [ngClass]="!item.isActive ? 'bg-transparent border-0' : ''" style="width: 40px; height: 40px"
+                        (click)="onPageChange(+item.page)">
+                        <span class="fw-medium small" [class.text-dark]="item.isActive"
+                            [class.text-muted]="!item.isActive">
+                            {{ item.page }}
+                        </span>
+                    </button>
+                </ng-container>
+            </div>
+
+            <button class="btn btn-link text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color: #6b7280 !important" [disabled]="currentPage >= totalPages"
+                (click)="onPageChange(currentPage + 1)" aria-label="Next page">
+                Next <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>

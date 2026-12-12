@@ -1,0 +1,226 @@
+// :root {
+//   --sidebar-width: 260px;
+//   --sidebar-start: #1b4ed4;
+//   --sidebar-end: #0d34b4;
+//   --sidebar-active-bg: rgba(255, 255, 255, 0.18);
+// }
+
+// :host {
+//   display: block;
+//   height: 100%;
+// }
+
+// .app-sidebar {
+//   width: 260px;
+//   min-height: 100vh;
+//   background: linear-gradient(180deg, #1b4ed4, #0d34b4);
+//   color: #fff;
+//   display: flex;
+//   flex-direction: column;
+// }
+
+// .brand-title {
+//   font-weight: 700;
+//   font-size: 1.4rem;
+//   letter-spacing: 0.2px;
+//   color: #2b2929;
+//   line-height: 2;
+// }
+// .brand-subtitle {
+//   font-size: 0.9rem;
+//   opacity: 0.8;
+// }
+
+// .nav-link {
+//   border-radius: 0.75rem;
+//   color: #ffffffcc;
+//   transition: background-color 0.15s ease, color 0.15s ease,
+//     transform 0.05s ease;
+// }
+// .nav-link:hover {
+//   color: #fff;
+//   background: rgba(255, 255, 255, 0.12);
+// }
+// .nav-link.active {
+//   background: var(--sidebar-active-bg);
+//   color: #fff;
+//   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+// }
+// .link-text {
+//   font-weight: 500;
+// }
+
+// .signout {
+//   background: linear-gradient(
+//     180deg,
+//     rgba(255, 255, 255, 0.06),
+//     rgba(255, 255, 255, 0.06)
+//   );
+// }
+
+// @media (max-width: 768px) {
+//   :root {
+//     --sidebar-width: 78px;
+//   }
+
+//   .brand,
+//   .signout {
+//     display: none;
+//   }
+
+//   .nav-link {
+//     justify-content: center;
+//     border-radius: 0.75rem;
+//   }
+//   .nav-link .link-text {
+//     display: none;
+//   }
+// }
+
+// .nav-link:focus-visible {
+//   outline: 2px solid #fff;
+//   outline-offset: 2px;
+// }
+
+:root {
+  --sidebar-width: 260px;
+  --sidebar-start: #1b4ed4;
+  --sidebar-end: #0d34b4;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.18);
+}
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.app-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1b4ed4, #0d34b4);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: 0.2px;
+  color: #2b2929;
+  line-height: 2;
+}
+.brand-subtitle {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.nav-link {
+  border-radius: 0.75rem;
+  color: #ffffffcc;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform 0.05s ease;
+}
+.nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.nav-link.active {
+  background: var(--sidebar-active-bg);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.link-text {
+  font-weight: 500;
+}
+
+.report-subnav {
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  margin: 0 0 4px 22px;
+  padding: 4px 0 4px 10px;
+}
+
+.report-subnav-heading,
+.report-subnav-empty {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.76rem;
+  padding: 6px 8px;
+}
+
+.report-machine-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.85rem;
+  padding: 7px 8px;
+  text-decoration: none;
+}
+
+.report-machine-link:hover,
+.report-machine-link.active {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+.report-machine-link small {
+  color: rgba(255, 255, 255, 0.65);
+  overflow-wrap: anywhere;
+}
+
+.signout {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.06)
+  );
+}
+
+@media (max-width: 768px) {
+  .sidebar-col .app-sidebar {
+    width: 78px;
+  }
+
+  .sidebar-col .report-subnav {
+    display: none;
+  }
+
+  .sidebar-col .brand,
+  .sidebar-col .signout {
+    display: none;
+  }
+
+  .sidebar-col .nav-link {
+    justify-content: center;
+  }
+
+  .sidebar-col .nav-link .link-text {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .offcanvas .app-sidebar {
+    width: 100%;
+    min-height: 100%;
+    background: linear-gradient(180deg, #1b4ed4, #0d34b4);
+  }
+
+  .offcanvas .brand,
+  .offcanvas .signout {
+    display: block;
+  }
+
+  .offcanvas .nav-link {
+    justify-content: flex-start;
+  }
+
+  .offcanvas .nav-link .link-text {
+    display: inline;
+  }
+
+  .offcanvas .report-subnav {
+    display: block;
+  }
+}

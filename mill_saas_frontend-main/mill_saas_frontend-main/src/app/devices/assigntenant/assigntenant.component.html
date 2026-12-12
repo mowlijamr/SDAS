@@ -1,0 +1,113 @@
+<div class="assign-tenant-page" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="page-header d-flex align-items-center justify-content-between mb-2">
+            <div>
+                <h5 class="title mb-0 d-flex align-items-center gap-2">
+                    <i class="fa fa-user-plus text-primary"></i>
+                    Assign Tenant
+                </h5>
+                <div class="subtitle text-muted small">
+                    Move this device to a different tenant
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="device-badge">
+                    <i class="fa-regular fa-hashtag me-1"></i> {{ deviceId }}
+                </span>
+                <button class="btn btn-light btn-sm" (click)="back()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Current values (read-only) -->
+        <div class="current-wrap mb-3">
+            <div class="current-title">Current Values</div>
+            <div class="row g-2 small">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="kv">
+                        <span class="k">Current Tenant</span>
+                        <span class="v">
+                            {{ currentTenant ? tenantLabel(currentTenant) : '—' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="kv">
+                        <span class="k">Assigned Since</span>
+                        <span class="v">{{ assignedSince | date:'MMM d, y' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="row g-3">
+                <!-- Search -->
+                <div class="col-md-6">
+                    <label class="form-label">Search Tenants</label>
+                    <div class="search-bar shadow-sm">
+                        <i class="fa fa-search search-icon text-muted"></i>
+                        <input type="text" class="form-control search-input"
+                            placeholder="Search by name, code, or email" formControlName="searchTerm" />
+                        <button *ngIf="f['searchTerm'].value" type="button" class="clear-btn"
+                            (click)="f['searchTerm'].setValue('')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Select -->
+                <div class="col-md-6">
+                    <label class="form-label">Select Tenant <span class="req">*</span></label>
+                    <select class="form-select" formControlName="tenantId"
+                        [class.is-invalid]="f['tenantId'].touched && f['tenantId'].invalid">
+                        <option *ngFor="let t of filteredTenants" [ngValue]="t.id">
+                            {{ tenantLabel(t) }}
+                        </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="f['tenantId'].touched && f['tenantId'].hasError('required')">
+                        Please choose a tenant.
+                    </div>
+                </div>
+
+                <!-- Effective From -->
+                <div class="col-md-6">
+                    <label class="form-label">Effective From</label>
+                    <input type="date" class="form-control" formControlName="effectiveFrom">
+                    <div class="form-text">Optional. Leave blank to apply immediately.</div>
+                </div>
+                <!-- Notes -->
+                <div class="col-12">
+                    <label class="form-label">Notes</label>
+                    <textarea rows="3" class="form-control" formControlName="notes"
+                        placeholder="Internal note about this reassignment (optional)"></textarea>
+                </div>
+            </div>
+
+            <!-- Warning -->
+            <div class="alert alert-warning small mt-3">
+                <strong>Heads up:</strong> Reassigning a device will move it under the selected tenant. Access
+                permissions and billing attribution will follow the new tenant.
+            </div>
+
+            <!-- Footer -->
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary" [disabled]="saving">
+                    {{ saving ? 'Assigning…' : 'Assign Tenant' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Loading/Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="center-flex">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">{{ errorMessage }}</div>
+    </div>
+</ng-template>

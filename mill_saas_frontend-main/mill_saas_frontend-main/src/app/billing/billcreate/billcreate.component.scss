@@ -1,0 +1,70 @@
+/* nicer readonly look */
+.readonly-field {
+  background: #f8fafc;
+  border-color: #e5e7eb;
+  color: #111827;
+  height: 38px;
+}
+
+/* datalist wrapper for a “searchy” feel */
+.autocomplete-wrap {
+  position: relative;
+
+  i {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .autocomplete-input {
+    padding-left: 2rem;
+  }
+}
+
+/* Autocomplete (fake datalist) */
+.ac-wrap {
+  position: relative;
+}
+
+.ac-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ac-input {
+  padding-left: 34px; /* room for icon */
+}
+
+.ac-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.06);
+  max-height: 260px;
+  overflow: auto;
+  list-style: none;
+  padding: 6px 0;
+}
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ac-item:hover,
+.ac-item.active {
+  background: #f3f4f6;
+}

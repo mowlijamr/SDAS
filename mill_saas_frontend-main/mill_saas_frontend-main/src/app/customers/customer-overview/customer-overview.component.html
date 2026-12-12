@@ -1,0 +1,58 @@
+<div *ngIf="(customer$ | async) as c">
+    <div class="row g-3">
+
+        <!-- Company Information -->
+        <div class="col-12 col-lg-8">
+            <div class="card p-3 h-100">
+                <h6 class="mb-3">Company Information</h6>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Company Name</div>
+                        <div class="fw-semibold">{{ c.company.companyName }}</div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Contact Person</div>
+                        <div>{{ c.company.contactPerson }}</div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Email</div>
+                        <div><a href="mailto:{{ c.company.email }}">{{ c.company.email }}</a></div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Phone</div>
+                        <div>{{ c.company.phone }}</div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Billing Address</div>
+                        <pre class="small mb-0">{{ formatAddress(c.company.billingAddress)  }}</pre>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <div class="text-muted small">Shipping Address</div>
+                        <pre class="small mb-0">{{  formatAddress(c.company.shippingAddress) }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 class="mb-3">Registration Details</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">GSTIN</span>
+                    <span class="badge bg-success">{{c.company.gstin }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">PAN</span>
+                    <span class="badge bg-light text-dark">{{ c.company.pan }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Registration No.</span>
+                    <span class="badge bg-light text-dark">{{ c.company.registrationNumber }}</span>
+                </div>
+                <hr>
+                <button class="btn btn-primary btn-sm mt-3 w-100"
+                    (click)="createBill(c.id,c.company.companyName)">Create Invoice</button>
+            </div>
+        </div>
+    </div>
+</div>

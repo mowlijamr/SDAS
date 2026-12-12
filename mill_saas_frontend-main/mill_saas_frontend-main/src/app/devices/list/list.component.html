@@ -1,0 +1,107 @@
+<!-- Devices list -->
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-microchip"></i> Devices
+                </h4>
+                <small class="text-muted">Manage IoT devices</small>
+            </div>
+            <button class="btn btn-primary rounded-pill px-3" type="button" (click)="addDevice()">
+                <i class="fa fa-plus me-2"></i> Add Device
+            </button>
+        </div>
+
+        <!-- Search & Rows -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input"
+                    placeholder="Search by device id, serial, or model…" [(ngModel)]="searchText" [disabled]="loading"
+                    (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText=''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width: 120px" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive rounded-3 overflow-hidden position-relative"
+            [ngStyle]="{ 'min-height': loading ? '280px' : 'auto' }">
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3" style="width:78px;">S.No</th>
+                        <th class="px-4 py-3">Device ID</th>
+                        <th class="px-4 py-3">Serial Number</th>
+                        <th class="px-4 py-3">Model</th>
+                        <th class="px-4 py-3">Software Version</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-center" style="width:126px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr *ngFor="let d of data; let i = index; trackBy: trackByRow">
+                        <td class="px-4 py-3 text-center">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td class="px-4 py-3 text-nowrap">{{ d.deviceId }}</td>
+                        <td class="px-4 py-3 text-nowrap">{{ d.serialNumber }}</td>
+                        <td class="px-4 py-3 text-nowrap">{{ d.modelNumber }}</td>
+                        <td class="px-4 py-3 text-nowrap">{{ d.softwareVersion }}</td>
+                        <td class="px-4 py-3">
+                            <span class="badge rounded-pill"
+                                [ngClass]="d.status === 'Created' ? 'bg-secondary' : d.status === 'Provisioned' ? 'bg-success' : 'bg-dark'">
+                                {{ d.status }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="actions-inline">
+                                <button class="icon-btn" title="View" (click)="view(d); $event.stopPropagation()"> <i
+                                        class="fa fa-eye text-primary"></i> </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="!data || data.length === 0 && !loading">
+                        <td colspan="7" class="text-center py-4 text-muted">No devices found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted d-flex align-items-center gap-2" [disabled]="currentPage <= 1"
+                (click)="onPageChange(currentPage - 1)">
+                <i class="fa fa-chevron-left"></i> Previous
+            </button>
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="px-2">…</div>
+                    <button *ngIf="item.page !== '...'" type="button" class="btn btn-sm rounded-circle"
+                        [class.btn-primary]="item.isActive" [class.btn-light]="!item.isActive"
+                        (click)="onPageChange(+item.page)">
+                        {{ item.page }}
+                    </button>
+                </ng-container>
+            </div>
+            <button class="btn btn-link text-muted d-flex align-items-center gap-2"
+                [disabled]="currentPage >= totalPages" (click)="onPageChange(currentPage + 1)">
+                Next <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,194 @@
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <!-- Left: Title + subtitle -->
+    <div>
+        <h3 class="fw-bold mb-1">
+            {{ isEdit ? 'Edit Customer' : 'Add Customer' }}
+        </h3>
+        <p class="text-muted mb-0 small">
+            {{ isEdit ? 'Update customer details' : 'Create a new customer account' }}
+        </p>
+    </div>
+
+    <!-- Right: Back button -->
+    <button class="btn btn-outline-secondary rounded-pill d-flex align-items-center gap-2 px-3 py-1" type="button"
+        (click)="cancel()">
+        <i class="fa fa-arrow-left"></i>
+        <span>Back to Customers</span>
+    </button>
+</div>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <!-- Company Info -->
+    <div class="card section-card">
+        <div class="card-header">
+            <i class="fa-regular fa-building me-2 text-primary"></i>
+            <span class="fw-semibold">Company Information</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Company Name*</label>
+                    <input class="form-control" formControlName="companyName" placeholder="Enter company name">
+                    <div class="invalid-feedback d-block" *ngIf="f.companyName.touched && f.companyName.invalid">
+                        Company name is required.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Contact Person*</label>
+                    <input class="form-control" formControlName="contactPerson" placeholder="Enter contact person name">
+                    <div class="invalid-feedback d-block" *ngIf="f.contactPerson.touched && f.contactPerson.invalid">
+                        Contact person is required.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email*</label>
+                    <input class="form-control" formControlName="email" placeholder="Enter email address"
+                        [readonly]="isEdit">
+                    <div class="invalid-feedback d-block" *ngIf="f.email.touched && f.email.invalid">
+                        Enter a valid email.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Phone*</label>
+                    <input class="form-control" formControlName="phone" placeholder="Enter phone number"
+                        [readonly]="isEdit">
+                    <div class="invalid-feedback d-block" *ngIf="f.phone.touched && f.phone.invalid">
+                        Enter a valid 10-digit phone number.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Details -->
+    <div class="card section-card">
+        <div class="card-header">
+            <i class="fa-regular fa-id-card me-2 text-primary"></i>
+            <span class="fw-semibold">Registration Details</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">GSTIN</label>
+                    <input class="form-control text-uppercase" formControlName="gstin" placeholder="Enter GSTIN">
+                    <div class="invalid-feedback d-block" *ngIf="f.gstin.touched && f.gstin.invalid">
+                        GSTIN must be 15 alphanumeric characters.
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">PAN</label>
+                    <input class="form-control text-uppercase" formControlName="pan" placeholder="Enter PAN">
+                    <div class="invalid-feedback d-block" *ngIf="f.pan.touched && f.pan.invalid">
+                        PAN format is invalid.
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Registration Number</label>
+                    <input class="form-control" formControlName="registrationNo" placeholder="Enter registration no.">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Address -->
+    <div class="card section-card">
+        <div class="card-header">
+            <i class="fa-solid fa-location-dot me-2 text-primary"></i>
+            <span class="fw-semibold">Billing Address</span>
+        </div>
+
+        <!-- form at the top already has [formGroup]="form" -->
+        <div class="card-body">
+            <div class="row g-3" formGroupName="billingAddress">
+                <div class="col-md-6">
+                    <label class="form-label">Address Line 1*</label>
+                    <input class="form-control" formControlName="address1" placeholder="Enter address line 1" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Address Line 2</label>
+                    <input class="form-control" formControlName="address2" placeholder="Enter address line 2" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">City*</label>
+                    <input class="form-control" formControlName="city" placeholder="Enter city" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">State*</label>
+                    <input class="form-control" formControlName="state" placeholder="Enter state" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Pincode*</label>
+                    <input class="form-control" formControlName="pincode" placeholder="Enter pincode" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Country*</label>
+                    <input class="form-control" formControlName="country" placeholder="Enter country" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipping Address -->
+    <div class="card section-card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+                <i class="fa-solid fa-truck-fast me-2 text-primary"></i>
+                <span class="fw-semibold">Shipping Address</span>
+            </div>
+            <div class="form-check form-switch ms-auto">
+                <input class="form-check-input" type="checkbox" formControlName="shippingSameAsBilling"
+                    id="sameAsBilling">
+                <label class="form-check-label" for="sameAsBilling">Same as billing</label>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-3" [class.opacity-60]="form.get('shippingAddress')?.disabled">
+                <div class="col-md-6">
+                    <label class="form-label">Address Line 1</label>
+                    <input class="form-control" placeholder="Enter address line 1" [formControl]="s.address1">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Address Line 2</label>
+                    <input class="form-control" placeholder="Enter address line 2" [formControl]="s.address2">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">City</label>
+                    <input class="form-control" placeholder="Enter city" [formControl]="s.city">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">State</label>
+                    <input class="form-control" placeholder="Enter state" [formControl]="s.state">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Pincode</label>
+                    <input class="form-control" placeholder="Enter pincode" [formControl]="s.pincode">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Country</label>
+                    <input class="form-control" placeholder="Enter country" [formControl]="s.country">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky action bar -->
+    <div class="action-bar">
+        <div class="container-fluid px-0 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light" (click)="cancel()">Cancel</button>
+
+            <button type="submit" class="btn btn-primary"
+                [disabled]="saving || form.invalid || (isEdit && !form.dirty)">
+                <span *ngIf="!saving">{{ isEdit ? 'Save Changes' : 'Create Customer' }}</span>
+                <span *ngIf="saving">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Saving…
+                </span>
+            </button>
+        </div>
+
+    </div>
+
+</form>

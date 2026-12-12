@@ -1,0 +1,255 @@
+<div *ngIf="store.customer$ | async as c">
+    <div class="card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 users-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-users text-primary fs-5"></i>
+                <h5 class="mb-0 fw-semibold text-dark">Customer Users</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="loadPage()">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"
+                    (click)="onAddInit()">
+                    <i class="fa fa-user-plus me-1"></i> Add User
+                </button>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search users..."
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText = ''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width: 140px" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="5">5 Rows</option>
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+        <div class="rounded-3 overflow-hidden position-relative"
+            [ngStyle]="{ 'min-height': loading ? '300px' : 'auto' }">
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+            <div *ngIf="errorMessage" class="alert alert-danger m-3">
+                {{ errorMessage }}
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">S.No</th>
+                            <th class="px-4 py-3">Name</th>
+                            <th class="px-4 py-3">Email</th>
+                            <th class="px-4 py-3">Phone</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let u of c.users; let i = index">
+                            <td class="px-4 py-3 fw-medium">{{ i+1 }}</td>
+                            <td class="px-4 py-3 fw-medium">{{ u.name }}</td>
+                            <td class="px-4 py-3">
+                                <a href="mailto:{{ u.email }}" class="text-decoration-none">{{ u.email }}</a>
+                            </td>
+                            <td class="px-4 py-3 fw-medium">
+                                {{ u.phone }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="badge rounded-pill px-3 {{ statusClass(u.status) }}">{{ u.status }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-end">
+                                <div class="actions-inline">
+                                    <button class="icon-btn" title="Edit" data-bs-toggle="modal"
+                                        data-bs-target="#editUserModal" (click)="onEditInit(u)">
+                                        <i class="fa fa-pen text-secondary"></i>
+                                    </button>
+                                    <button class="icon-btn"
+                                        [title]="(u.status || '').toLowerCase() === 'active' ? 'Suspend' : 'Activate'"
+                                        (click)="onToggleStatus(u)">
+                                        <i class="fa"
+                                            [ngClass]="(u.status || '').toLowerCase() === 'active' ? 'fa-ban text-danger' : 'fa-check text-success'"></i>
+                                    </button>
+
+                                    <button class="icon-btn" title="Delete" (click)="onDelete(u)">
+                                        <i class="fa fa-trash text-danger"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="!c.users || c.users.length === 0">
+                            <td colspan="4" class="text-center py-4 text-muted">No users available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color: #6b7280 !important" [disabled]="currentPage <= 1" (click)="onPageChange(currentPage - 1)">
+                <i class="fa fa-chevron-left"></i> Previous
+            </button>
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="d-flex align-items-center justify-content-center"
+                        style="width: 40px; height: 40px">
+                        <span class="fw-medium text-muted small">...</span>
+                    </div>
+                    <button *ngIf="item.page !== '...'" type="button"
+                        class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle fs-14"
+                        [class.pagination-active]="item.isActive"
+                        [ngClass]="!item.isActive ? 'bg-transparent border-0' : ''" style="width: 40px; height: 40px"
+                        (click)="onPageChange(+item.page)">
+                        <span class="fw-medium small" [class.text-dark]="item.isActive"
+                            [class.text-muted]="!item.isActive">
+                            {{ item.page }}
+                        </span>
+                    </button>
+                </ng-container>
+            </div>
+            <button class="btn btn-link text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color: #6b7280 !important" [disabled]="currentPage >= totalPages"
+                (click)="onPageChange(currentPage + 1)">
+                Next <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true"
+    #addUserModalRef>
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form #addForm="ngForm" (ngSubmit)="onAddUserSubmit(addForm)">
+                <div class="modal-header">
+                    <h6 class="modal-title" id="addUserModalLabel">
+                        <i class="fa fa-user-plus text-primary me-2"></i> Add User
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" [(ngModel)]="newUser.name" required
+                                maxlength="80" placeholder="Full name" #nameModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(addForm.submitted || nameModel.touched) && nameModel.invalid">
+                                Name is required.
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" [(ngModel)]="newUser.email" required
+                                email autocomplete="email" inputmode="email" maxlength="254" #emailModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(addForm.submitted || emailModel.touched) && emailModel.invalid">
+                                <ng-container *ngIf="emailModel.errors?.['required']">Email is required.</ng-container>
+                                <ng-container *ngIf="emailModel.errors?.['email']">Enter a valid email
+                                    address.</ng-container>
+                                <ng-container *ngIf="emailModel.errors?.['maxlength']">Email is too long.</ng-container>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="phone" [(ngModel)]="newUser.phone"
+                                (ngModelChange)="onPhoneDigits('add', $event)" required pattern="^[0-9]{10}$"
+                                autocomplete="tel" inputmode="tel" maxlength="10" placeholder="Enter phone number"
+                                #phoneModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(addForm.submitted || phoneModel.touched) && phoneModel.invalid">
+                                <ng-container *ngIf="phoneModel.errors?.['required']">Phone is required.</ng-container>
+                                <ng-container *ngIf="phoneModel.errors?.['pattern']">
+                                    Enter 10 digits (numbers only).
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="savingAdd || addForm.invalid">
+                        {{ savingAdd ? 'Saving…' : 'Save User' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true"
+    #editUserModalRef>
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form #editForm="ngForm" (ngSubmit)="onEditUserSubmit(editForm)">
+                <div class="modal-header">
+                    <h6 class="modal-title" id="editUserModalLabel">
+                        <i class="fa fa-user-edit text-primary me-2"></i> Edit User
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="editName" [(ngModel)]="editUser.name" required
+                                maxlength="80" placeholder="Full name" #editNameModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(editForm.submitted || editNameModel.touched) && editNameModel.invalid">
+                                Name is required.
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="editEmail" [(ngModel)]="editUser.email"
+                                required email autocomplete="email" inputmode="email" maxlength="254"
+                                #editEmailModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(editForm.submitted || editEmailModel.touched) && editEmailModel.invalid">
+                                <ng-container *ngIf="editEmailModel.errors?.['required']">Email is
+                                    required.</ng-container>
+                                <ng-container *ngIf="editEmailModel.errors?.['email']">Enter a valid email
+                                    address.</ng-container>
+                                <ng-container *ngIf="editEmailModel.errors?.['maxlength']">Email is too
+                                    long.</ng-container>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Phone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="editPhone" [(ngModel)]="editUser.phone"
+                                (ngModelChange)="onPhoneDigits('edit', $event)" required pattern="^[0-9]{10}$"
+                                autocomplete="tel" inputmode="tel" maxlength="10" placeholder="Enter phone number"
+                                #editPhoneModel="ngModel" />
+                            <div class="text-danger small mt-1"
+                                *ngIf="(editForm.submitted || editPhoneModel.touched) && editPhoneModel.invalid">
+                                <ng-container *ngIf="editPhoneModel.errors?.['required']">Phone is
+                                    required.</ng-container>
+                                <ng-container *ngIf="editPhoneModel.errors?.['pattern']">
+                                    Enter 10 digits (numbers only).
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="savingEdit || editForm.invalid">
+                        {{ savingEdit ? 'Saving…' : 'Save Changes' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

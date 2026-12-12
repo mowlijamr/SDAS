@@ -1,0 +1,46 @@
+<!-- <div class="app-grid">
+    <aside class="sidebar-col d-none d-md-block">
+        <app-sidebar></app-sidebar>
+    </aside>
+
+    <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="sidebarOffcanvas">
+        <div class="offcanvas-header py-2">
+            <h6 class="offcanvas-title">Menu</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <app-sidebar></app-sidebar>
+        </div>
+    </div>
+
+    <div class="right-col">
+        <app-header class="right-header"></app-header>
+
+        <main class="right-main">
+            <div class="page-surface container-xl">
+                <router-outlet></router-outlet>
+            </div>
+        </main>
+    </div>
+</div> -->
+
+<div class="app-grid">
+    <aside class="sidebar-col d-none d-md-block">
+        <app-sidebar></app-sidebar>
+    </aside>
+
+    <div class="offcanvas offcanvas-start d-md-none sidebar-offcanvas" tabindex="-1" id="sidebarOffcanvas">
+        <div class="offcanvas-body p-0">
+            <app-sidebar></app-sidebar>
+        </div>
+    </div>
+
+    <div class="right-col">
+        <app-header class="right-header"></app-header>
+        <main class="right-main">
+            <div class="page-surface container-xl">
+                <router-outlet></router-outlet>
+            </div>
+        </main>
+    </div>
+</div>

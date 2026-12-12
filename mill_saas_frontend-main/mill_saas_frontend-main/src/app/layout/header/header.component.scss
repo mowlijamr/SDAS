@@ -1,0 +1,9 @@
+/* Keep icons aligned nicely */
+.navbar i {
+  line-height: 1;
+}
+
+/* Prevent image from shrinking weirdly */
+.navbar img {
+  display: block;
+}

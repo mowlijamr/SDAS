@@ -1,0 +1,175 @@
+<div class="machines container-xl">
+    <!-- Title row -->
+    <div class="machines-header d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+        <div class="header-left">
+            <h2 class="mb-1 fw-bold">Machines</h2>
+            <div class="text-muted">Manage your weighing scale machines</div>
+        </div>
+
+        <div class="header-right">
+            <button
+                class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto mt-2 mt-sm-0"
+                (click)="openRTM()">
+                <i class="fa-solid fa-display"></i>
+                <span>Open RTM</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-sm-6 col-md-6">
+            <div class="kpi-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="kpi-label">Total Machines</div>
+                    <div class="kpi-value">{{ total }}</div>
+                </div>
+                <i class="fa-solid fa-scale-balanced kpi-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-sm-6 col-md-6">
+            <div class="kpi-card kpi-on p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="kpi-label">Active</div>
+                    <div class="kpi-value">{{ active }}</div>
+                </div>
+                <i class="fa-solid fa-wave-square kpi-icon"></i>
+            </div>
+        </div>
+        <!-- <div class="col-6 col-sm-6 col-md-3">
+            <div class="kpi-card kpi-paused p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="kpi-label">Paused</div>
+                    <div class="kpi-value">{{ paused }}</div>
+                </div>
+                <i class="fa-solid fa-bolt kpi-icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-sm-6 col-md-3">
+            <div class="kpi-card kpi-err p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="kpi-label">Errors</div>
+                    <div class="kpi-value">{{ errors }}</div>
+                </div>
+                <i class="fa-solid fa-triangle-exclamation kpi-icon"></i>
+            </div>
+        </div> -->
+    </div>
+
+    <!-- List surface -->
+    <div class="list-surface card-plain p-3">
+        <div class="machines-toolbar d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-semibold mb-0">All Machines</h5>
+                <small class="text-muted">Manage and monitor your weighing scale machines</small>
+            </div>
+
+            <div class="toolbar-right d-flex align-items-center gap-2">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input class="form-control" [formControl]="searchCtrl" placeholder="Search machines..." />
+                </div>
+
+                <!-- future filter button -->
+                <!-- <button type="button" class="btn btn-light d-flex align-items-center gap-2" (click)="toggleFilters()">
+                            <i class="fa-solid fa-filter"></i> Filter
+                     </button>
+                -->
+            </div>
+        </div>
+
+        <!-- table -->
+        <div class="table-wrap">
+            <table class="table machine-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Machine Name</th>
+                        <th>Linked Devices</th>
+                        <th>Status</th>
+                        <th>Mapping</th>
+                        <th>Last Updated</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody *ngIf="!loading && view.length; else listState">
+                    <tr *ngFor="let r of view; trackBy: trackById">
+                        <td [attr.data-label]="'Machine Name'">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-scale-balanced text-primary mt-1"></i>
+                                <div class="lh-sm">
+                                    <div class="fw-semibold">{{ r.name }}</div>
+                                    <div class="text-muted small">{{ r.line || "—" }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td [attr.data-label]="'Linked Devices'">
+                            <span class="chip chip-device" *ngIf="r.deviceId">{{
+                                r.deviceId
+                                }}</span>
+                        </td>
+
+                        <td [attr.data-label]="'Status'">
+                            <span class="badge-soft" [class.badge-online]="r.status === 'online'"
+                                [class.badge-offline]="r.status === 'offline'"
+                                [class.badge-error]="r.status === 'error'" [class.badge-paused]="r.status === 'paused'">
+                                {{ r.status | titlecase }}
+                            </span>
+                        </td>
+
+                        <td [attr.data-label]="'Mapping'">
+                            <span class="badge-soft" [class.badge-configured]="r.mapping === 'configured'"
+                                [class.badge-notconf]="r.mapping === 'not_configured'"
+                                [class.badge-error]="r.mapping === 'error'">
+                                {{
+                                r.mapping === "not_configured"
+                                ? "Not Configured"
+                                : (r.mapping | titlecase)
+                                }}
+                            </span>
+                        </td>
+
+                        <td [attr.data-label]="'Last Updated'">
+                            {{ displayDate(r) }}
+                        </td>
+
+                        <td class="text-center" [attr.data-label]="'Actions'">
+                            <button class="btn btn-link p-0" (click)="viewMachine(r)" aria-label="View">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Filters drawer (placeholder) -->
+    <div class="filter-sheet" *ngIf="filtersOpen" (click)="toggleFilters()">
+        <div class="sheet" (click)="$event.stopPropagation()">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0 fw-semibold">Filters</h6>
+                <button class="btn btn-sm btn-outline-secondary" (click)="toggleFilters()">
+                    Close
+                </button>
+            </div>
+            <div class="text-muted small">
+                Coming soon — status, mapping, location…
+            </div>
+        </div>
+    </div>
+
+    <ng-template #listState>
+        <tbody>
+            <tr *ngIf="loading">
+                <td colspan="7" class="text-center text-muted py-4">
+                    <div class="spinner-border" role="status"></div>
+                </td>
+            </tr>
+            <tr *ngIf="!loading && !view.length">
+                <td colspan="7" class="text-center text-muted py-4">No machines</td>
+            </tr>
+        </tbody>
+    </ng-template>
+</div>

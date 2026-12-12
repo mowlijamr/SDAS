@@ -1,0 +1,232 @@
+<div class="lotnumbers container-xl">
+    <!-- Title row -->
+    <div class="machines-header d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+        <div class="header-left">
+            <h2 class="mb-1 fw-bold">Lot Numbers</h2>
+            <div class="text-muted">Create and manage lot numbers</div>
+        </div>
+
+        <div class="header-right d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-refresh" (click)="reload()">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span class="d-none d-sm-inline">Refresh</span>
+            </button>
+
+            <button type="button" class="btn btn-newlot" (click)="openCreate()">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <div class="text-start lh-sm">
+                        <div class="fw-semibold">Lot</div>
+                    </div>
+                </div>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Alerts -->
+    <div *ngIf="errorMsg" class="alert alert-danger d-flex align-items-start gap-2">
+        <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+        <div class="flex-grow-1">{{ errorMsg }}</div>
+        <button type="button" class="btn-close" (click)="errorMsg=null"></button>
+    </div>
+
+    <div *ngIf="successMsg" class="alert alert-success d-flex align-items-start gap-2">
+        <i class="fa-solid fa-circle-check mt-1"></i>
+        <div class="flex-grow-1">{{ successMsg }}</div>
+        <button type="button" class="btn-close" (click)="successMsg=null"></button>
+    </div>
+
+    <!-- LIST -->
+    <div class="list-surface card-plain p-3">
+        <div class="machines-toolbar d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-semibold mb-0">Lot Master</h5>
+                <small class="text-muted">Search, activate/deactivate, edit, delete</small>
+            </div>
+
+            <div class="toolbar-right d-flex align-items-center gap-2">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input class="form-control" [formControl]="searchCtrl" placeholder="Search lot..." />
+                </div>
+
+                <select class="form-select filter-dd" [formControl]="statusFilterCtrl" aria-label="Status filter">
+                    <option value="">All</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table machine-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Lot Number</th>
+                        <th>Yield</th>
+                        <th>Status</th>
+                        <th>Activated</th>
+                        <th>Inactivated</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody *ngIf="!loading && view.length; else listState">
+                    <tr *ngFor="let r of view; trackBy: trackById">
+                        <td [attr.data-label]="'Lot Number'">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="fa-solid fa-hashtag text-primary mt-1"></i>
+                                <div class="lh-sm">
+                                    <div class="fw-semibold">{{ r.lotNumber }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td [attr.data-label]="'Yield'">
+                            <span *ngIf="r.yield !== null && r.yield !== undefined" class="fw-bold">{{ r.yield }}</span>
+                            <span *ngIf="r.yield === null || r.yield === undefined" class="text-muted">—</span>
+                        </td>
+
+                        <td [attr.data-label]="'Status'">
+                            <span class="badge-soft" [class.badge-online]="r.status==='Active'"
+                                [class.badge-offline]="r.status==='Inactive'">
+                                {{ r.status }}
+                            </span>
+                        </td>
+
+                        <td [attr.data-label]="'Activated'">{{ fmtDate(r.activatedAt) || '—' }}</td>
+                        <td [attr.data-label]="'Inactivated'">{{ fmtDate(r.inactivatedAt) || '—' }}</td>
+
+                        <td class="text-center" [attr.data-label]="'Actions'">
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1"
+                                    style="font-size: 11px; height: 24px; line-height: 22px; font-weight: 600;"
+                                    (click)="openYieldUpdate(r)" title="Update Yield">
+                                    Add Yield
+                                </button>
+                                <button class="btn btn-link p-0" (click)="openEdit(r)" aria-label="Edit">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                </button>
+                                <button class="btn btn-link p-0" (click)="toggleStatus(r)" aria-label="Toggle status">
+                                    <i class="fa-solid" [class.fa-toggle-on]="r.status==='Active'"
+                                        [class.fa-toggle-off]="r.status==='Inactive'"></i>
+                                </button>
+                                <button class="btn btn-link p-0 text-danger" (click)="remove(r)" aria-label="Delete">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ng-template #listState>
+            <tbody>
+                <tr *ngIf="loading">
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <div class="spinner-border" role="status"></div>
+                    </td>
+                </tr>
+                <tr *ngIf="!loading && !view.length">
+                    <td colspan="5" class="text-center text-muted py-4">No lot numbers</td>
+                </tr>
+            </tbody>
+        </ng-template>
+    </div>
+
+    <!-- CREATE/EDIT MODAL -->
+    <div class="modal fade" id="lotModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{ editingId ? 'Edit Lot Number' : 'Create Lot Number' }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        (click)="onModalClosed()"></button>
+                </div>
+                <div class="modal-body">
+                    <div *ngIf="modalError" class="alert alert-danger d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+                        <div class="flex-grow-1">{{ modalError }}</div>
+                    </div>
+
+                    <form [formGroup]="form" (ngSubmit)="saveFromModal()">
+                        <div class="mb-3">
+                            <label class="form-label">Lot Number <span class="text-danger">*</span></label>
+                            <input class="form-control" formControlName="lotNumber" placeholder="Eg: LOT-001"
+                                (input)="forceUppercase()" />
+                            <div class="text-danger small mt-1" *ngIf="formTouched && f.lotNumber.invalid">
+                                Lot number is required
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" formControlName="status">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                                (click)="onModalClosed()">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary d-flex align-items-center gap-2"
+                                [disabled]="saving || form.invalid">
+                                <span class="spinner-border spinner-border-sm" *ngIf="saving"></span>
+                                <i class="fa-solid fa-floppy-disk" *ngIf="!saving"></i>
+                                <span>{{ editingId ? 'Update' : 'Create' }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="yieldModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Yield</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        (click)="onYieldModalClosed()"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="p-3 bg-light rounded border mb-3" *ngIf="selectedLot">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Lot Number</small>
+                                <span class="fw-bold fs-5">{{ selectedLot.lotNumber }}</span>
+                            </div>
+                            <div>
+                                <span class="badge rounded-pill" [class.bg-success]="selectedLot.status === 'Active'"
+                                    [class.bg-secondary]="selectedLot.status === 'Inactive'">
+                                    {{ selectedLot.status }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="modalError" class="alert alert-danger d-flex align-items-start gap-2 mb-3">
+                        <div class="flex-grow-1 small">{{ modalError }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Yield Value</label>
+                        <input type="number" class="form-control" [formControl]="yieldCtrl" placeholder="Enter number">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                            (click)="onYieldModalClosed()">Cancel</button>
+                        <button type="button" class="btn btn-success d-flex align-items-center gap-2"
+                            [disabled]="saving" (click)="submitYield()">
+                            <span class="spinner-border spinner-border-sm" *ngIf="saving"></span>
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

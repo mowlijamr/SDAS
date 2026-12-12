@@ -1,0 +1,277 @@
+<div class="device-view" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="page-header d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+            <div>
+                <h5 class="title mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-microchip text-primary"></i>
+                    Device Details
+                </h5>
+                <div class="subtitle text-muted small">
+                    Inspect and manage this device
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="device-badge">
+                    <i class="fa-regular fa-hashtag me-1"></i>
+                    {{ device?.deviceId || "—" }}
+                </span>
+
+                <!-- <button class="btn btn-outline-secondary btn-sm" type="button" (click)="editDevice()">
+                    <i class="fa fa-pen me-1"></i> Edit
+                </button> -->
+                <div class="dropdown">
+                    <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        data-bs-display="static" aria-expanded="false">
+                        Actions
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li>
+                            <button class="dropdown-item" type="button" (click)="openCota()">
+                                <i class="fa fa-wifi me-2"></i>COTA Config
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item" type="button" (click)="openFota()">
+                                <i class="fa fa-upload me-2"></i>FOTA Update
+                            </button>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+                        <li>
+                            <button class="dropdown-item" type="button" (click)="assignTenant()">
+                                <i class="fa fa-user-plus me-2"></i>Assign Tenant
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-light btn-sm" type="button" (click)="back()">
+                    ← Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Summary strip -->
+        <div class="summary row g-2 mb-3">
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Status</div>
+                    <div class="v">
+                        <span [class]="statusPillClass(device?.status)">
+                            <span class="dot"></span>{{ device?.status || "—" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Firmware</div>
+                    <div class="v">
+                        <span class="fw-chip">{{ device?.softwareVersion || "—" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Model</div>
+                    <div class="v">{{ device?.modelNumber || "—" }}</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Customer</div>
+                    <div class="v">{{ link?.customerId.companyName }}</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Linked Loc</div>
+                    <div class="v">{{ link?.location || "—" }}</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4 col-xl-2">
+                <div class="s-item">
+                    <div class="k">Freq (min)</div>
+                    <div class="v">{{ link?.frequency ?? "—" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="row g-3">
+            <!-- Device info -->
+            <div class="col-12 col-xl-6">
+                <div class="card-inner p-3 h-100">
+                    <h6 class="card-heading mb-3">Device Information</h6>
+                    <div class="row g-2 small">
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Device ID</span><span class="v">{{ device?.deviceId || "—" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Serial Number</span><span class="v">{{ device?.serialNumber || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Model</span><span class="v">{{ device?.modelNumber || "—" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Hardware</span><span class="v">{{ device?.hardwareVersion || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Software</span><span class="v">{{ device?.softwareVersion || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Created</span>
+                                <span class="v">{{
+                                    device?.createdAt | date : "MMM d, y, h:mm a"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Updated</span>
+                                <span class="v">{{
+                                    device?.updatedAt | date : "MMM d, y, h:mm a"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="kv">
+                                <span class="k">Description</span><span class="v">{{ device?.description || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IoT & Shadow -->
+            <div class="col-12 col-xl-6">
+                <div class="card-inner p-3 h-100">
+                    <h6 class="card-heading mb-3">IoT & Shadow</h6>
+                    <div class="row g-2 small">
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Thing Name</span><span class="v">{{ device?.iotdata?.thingName || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="kv">
+                                <span class="k">Endpoint</span><span class="v text-truncate"
+                                    [title]="device?.iotdata?.endpoint">{{ device?.iotdata?.endpoint || "—" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="kv">
+                                <span class="k">Telemetry Pub</span><span class="v text-truncate"
+                                    [title]="device?.iotdata?.topics?.telemetryPub">{{
+                                    device?.iotdata?.topics?.telemetryPub || "—" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="kv">
+                                <span class="k">Command Sub</span><span class="v text-truncate"
+                                    [title]="device?.iotdata?.topics?.cmdSub">{{ device?.iotdata?.topics?.cmdSub || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="kv">
+                                <span class="k">Certificate</span><span class="v text-truncate"
+                                    [title]="device?.iotdata?.certificateId">{{ device?.iotdata?.certificateId || "—"
+                                    }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Machines table -->
+            <div class="col-12">
+                <div class="card-inner p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h6 class="card-heading mb-0">
+                            Machines ({{ machines.length || 0 }})
+                        </h6>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" (click)="reload()">
+                            <i class="fa fa-rotate me-1"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Machine Name</th>
+                                    <th>Location</th>
+                                    <th>Unit</th>
+                                    <th>Max Capacity</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let m of machines; let i = index; trackBy: trackById">
+                                    <td>{{ i + 1 }}</td>
+                                    <td class="text-nowrap">{{ m.name }}</td>
+                                    <td class="text-nowrap">{{ m.location || "—" }}</td>
+                                    <td class="text-nowrap">{{ m.unit || "—" }}</td>
+                                    <td class="text-nowrap">{{ m.maxCapacity ?? "—" }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3" [ngClass]="
+                        m.status === 'Created'
+                          ? 'bg-soft-secondary'
+                          : 'bg-soft-success'
+                      ">
+                                            {{ m.status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <span [title]="m.createdAt | date : 'medium'">{{
+                                            m.createdAt | date : "short"
+                                            }}</span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="!machines || machines.length === 0">
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No machines found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading/Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative" style="min-height: 180px">
+        <div *ngIf="loading" class="center-flex">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">
+            {{ errorMessage }}
+        </div>
+    </div>
+</ng-template>

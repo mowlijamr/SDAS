@@ -1,0 +1,225 @@
+/* ========== Top stat cards (same look as Billing) ========== */
+.stat-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 0.75rem;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ========== Search pill (reuse) ========== */
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  padding: 0 0.75rem;
+  max-width: 420px;
+  width: 100%;
+  height: 44px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  &:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+}
+.search-icon {
+  font-size: 16px;
+  margin-right: 0.5rem;
+}
+.search-input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.clear-btn {
+  border: 0;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 16px;
+  padding: 0;
+  cursor: pointer;
+  &:hover {
+    color: #ef4444;
+  }
+}
+
+/* ========== Table polish (same baseline as Billing) ========== */
+.table thead th {
+  border-bottom-color: rgba(0, 0, 0, 0.06) !important;
+}
+.table tbody tr + tr td {
+  border-top-color: rgba(0, 0, 0, 0.06) !important;
+}
+.table tbody tr:hover {
+  background: transparent !important;
+}
+
+/* Optional: light header background */
+.table thead {
+  background-color: #f8fafc;
+} /* subtle gray */
+
+/* Monospace for IDs */
+td:first-child {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+}
+
+/* ========== Device-specific chips/pills ========== */
+/* Firmware version chip */
+.fw-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  height: 28px;
+  padding: 0 0.6rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+/* Status pill: Online / Offline */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: #f3f4f6;
+  color: #374151;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #9ca3af;
+    display: inline-block;
+  }
+
+  &.online {
+    background: #eafff3;
+    color: #0f766e;
+    .dot {
+      background: #10b981;
+    }
+  }
+  &.offline {
+    background: #ffecef;
+    color: #b91c1c;
+    .dot {
+      background: #ef4444;
+    }
+  }
+}
+
+/* Provisioning pill: Provisioned / Unclaimed */
+.prov-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  &.provisioned {
+    background: #e8f0ff;
+    color: #1d4ed8;
+  }
+  &.unclaimed {
+    background: #fff7ed;
+    color: #b45309;
+  }
+}
+
+/* Last seen: faint text on long strings */
+.last-seen {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* ========== Actions (icon-only, inline, no wrap) ========== */
+.actions-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.icon-btn {
+  background: transparent;
+  border: 0;
+  padding: 0.25rem;
+  cursor: pointer;
+  display: inline-flex;
+  &:hover i {
+    transform: scale(1.12);
+    transition: transform 0.15s ease;
+  }
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+/* ========== Small responsive niceties ========== */
+@media (max-width: 576px) {
+  .search-bar {
+    max-width: 100%;
+  }
+  .table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  } /* helps when table overflows on mobile */
+}
+
+.actions-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  .icon-btn {
+    background: transparent;
+    border: 0;
+    padding: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover i {
+      transform: scale(1.1);
+      transition: transform 0.15s ease;
+    }
+  }
+}
+
+/* dropdown menu look */
+.more-menu {
+  min-width: 200px;
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+
+    i {
+      width: 16px;
+      text-align: center;
+    }
+  }
+}

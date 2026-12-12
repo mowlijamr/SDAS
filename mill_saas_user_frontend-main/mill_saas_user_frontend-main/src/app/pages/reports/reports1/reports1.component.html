@@ -1,0 +1,201 @@
+<div class="report container-xl">
+    <!-- Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="fw-bold mb-0">Reports</h2>
+        <small class="text-muted">Generate reports by date, location, and machine</small>
+    </div>
+
+    <!-- Filters -->
+    <div class="card card-plain mb-4">
+        <div class="card-body">
+            <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="row g-3 align-items-end">
+                <!-- Date Range -->
+                <div class="col-md-3">
+                    <label class="form-label">Date Range</label>
+                    <select class="form-select" formControlName="preset" (change)="onPresetChange()">
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="lastWeek">Last Week</option>
+                        <option value="lastMonth">Last Month</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <!-- Custom Dates -->
+                <div class="col-md-3" *ngIf="showCustomDates">
+                    <label class="form-label">From</label>
+                    <input type="date" class="form-control" formControlName="from" />
+                </div>
+                <div class="col-md-3" *ngIf="showCustomDates">
+                    <label class="form-label">To</label>
+                    <input type="date" class="form-control" formControlName="to" />
+                </div>
+
+                <!-- Location -->
+                <div class="col-md-3">
+                    <label class="form-label">Location</label>
+                    <select class="form-select" formControlName="location">
+                        <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
+                    </select>
+                </div>
+
+                <!-- Machine -->
+                <div class="col-md-3">
+                    <label class="form-label">Machine</label>
+                    <select class="form-select" formControlName="machine">
+                        <option *ngFor="let m of machines" [value]="m">{{ m }}</option>
+                    </select>
+                </div>
+
+                <!-- Unit -->
+                <div class="col-md-3">
+                    <label class="form-label">Unit</label>
+                    <select class="form-select" formControlName="unit">
+                        <option value="kg">KG</option>
+                        <option value="ton">Tons</option>
+                    </select>
+                </div>
+
+                <!-- Submit -->
+                <div class="col-md-3 d-flex">
+                    <button class="btn btn-primary flex-fill" type="submit">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Show Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div *ngIf="showdata">
+        <!-- Toggle -->
+        <div class="d-flex justify-content-end mb-3">
+            <div class="btn-group">
+                <button type="button" class="btn" [class.btn-primary]="activeView==='table'"
+                    (click)="switchView('table')">
+                    <i class="fa-solid fa-table"></i>
+                </button>
+                <button type="button" class="btn" [class.btn-primary]="activeView==='chart'"
+                    (click)="switchView('chart')">
+                    <i class="fa-solid fa-chart-column"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- TABLE (kept in DOM; hidden when not active) -->
+        <div class="card card-plain" [hidden]="activeView!=='table'">
+            <div class="card-header d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0 fw-semibold">Report Data</h5>
+                <button class="btn btn-sm btn-outline-secondary" (click)="exportExcelHourly()">
+                    <i class="fa-solid fa-download me-1"></i> Export Excel
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table report-table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">S.No</th>
+                            <th scope="col">Date & Time</th>
+                            <th scope="col">Machine</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Lot</th>
+                            <th scope="col" class="text-end">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody *ngIf="pagedData.length; else emptyState">
+                        <tr *ngFor="let row of pagedData; let i = index">
+                            <td>{{ (currentPage-1)*pageSize + i + 1 }}</td>
+                            <td>{{ formatDateTime(row.date) }}</td>
+                            <td><span class="chip chip-light">{{ row.machine }}</span></td>
+                            <td><span class="chip chip-soft">{{ row.location }}</span></td>
+                            <td>{{ row.lotNumber ?? '' }}</td>
+                            <td class="text-end fw-semibold">
+                                {{ displayValue(row.value) | number:'1.0-2' }} {{ displayUnit }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center p-3">
+                <div class="small text-muted">
+                    Page {{ currentPage }} / {{ totalPages }} • {{ reportData.length }} rows
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary" (click)="onPageChange(1)"
+                        [disabled]="currentPage===1">« First</button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="onPageChange(currentPage-1)"
+                        [disabled]="currentPage===1">‹ Prev</button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="onPageChange(currentPage+1)"
+                        [disabled]="currentPage===totalPages">Next ›</button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="onPageChange(totalPages)"
+                        [disabled]="currentPage===totalPages">Last »</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHART (kept in DOM; hidden when not active) -->
+        <!-- CHART (kept in DOM; hidden when not active) -->
+        <div class="card card-plain position-relative" [hidden]="activeView!=='chart'">
+            <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <h5 class="mb-0 fw-semibold">Report Chart</h5>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <small class="text-muted me-2">
+                        {{ currentRangeLabel }} • Unit: {{ displayUnit }}
+                    </small>
+
+                    <!-- Zoom controls -->
+                    <div class="btn-group me-2" role="group" aria-label="Zoom">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" (click)="zoomOut()"
+                            title="Zoom out">–</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" (click)="resetZoom()"
+                            title="Reset zoom">Reset</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" (click)="zoomIn()"
+                            title="Zoom in">+</button>
+                    </div>
+
+                    <button class="btn btn-sm btn-outline-secondary" (click)="exportExcelHourly()">
+                        <i class="fa-solid fa-file-excel me-1"></i> Excel (Hourly)
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="exportPdf()">
+                        <i class="fa-solid fa-file-pdf me-1"></i> PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loader overlay -->
+            <div *ngIf="chartLoading"
+                class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                style="background: rgba(255,255,255,0.6); z-index: 5;">
+                <div class="spinner-border" role="status" aria-label="Loading chart"></div>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-box" style="min-height: 320px;">
+                <canvas id="reportChart"></canvas>
+            </div>
+
+            <!-- Machine filter checkboxes -->
+            <div class="p-3 border-top">
+                <div class="small fw-semibold mb-2">Filter by machine</div>
+                <div class="d-flex flex-wrap gap-3">
+                    <label class="form-check-label d-flex align-items-center gap-2" *ngFor="let m of allMachines">
+                        <input class="form-check-input" type="checkbox" [checked]="selectedMachines.has(m)"
+                            (change)="toggleMachine(m, $any($event.target).checked)" />
+                        <span>{{ m }}</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <ng-template #emptyState>
+        <tr>
+            <td colspan="6" class="text-center text-muted py-3">No rows</td>
+        </tr>
+    </ng-template>
+
+</div>

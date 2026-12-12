@@ -1,0 +1,166 @@
+<div *ngIf="(store.customer$ | async) as c">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3 machines-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-cogs text-primary fs-5"></i>
+                <h5 class="mb-0 fw-semibold text-dark">Machines</h5>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="loadPage()">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Controls -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search machines..."
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText=''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width: 140px;" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="5">5 Rows</option>
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="rounded-3 overflow-hidden position-relative" [ngStyle]="{'min-height': loading ? '300px' : 'auto'}">
+
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger m-3">
+                {{ errorMessage }}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">S.NO</th>
+                            <th class="px-4 py-3">Machine Name</th>
+                            <th class="px-4 py-3">Machine ID</th>
+                            <th class="px-4 py-3">Locations</th>
+                            <th class="px-4 py-3">Linked Device</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let m of c.machines;let i = index">
+                            <td class="px-4 py-3 fw-medium">{{ i+1 }}</td>
+                            <td class="px-4 py-3 fw-medium">{{ m.name }}</td>
+                            <td class="px-4 py-3 fw-medium">{{ m.machineId }}</td>
+                            <td class="px-4 py-3 fw-medium">{{ m.location }}</td>
+
+                            <td class="px-4 py-3 text-muted small">
+                                {{ m.deviceId }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="badge rounded-pill px-3 {{ statusClass(m.status) }}">
+                                    {{ m.status | titlecase }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-end">
+                                <div class="actions-inline">
+                                    <button class="icon-btn" title="Edit" (click)="openEdit(m)">
+                                        <i class="fa fa-pen text-secondary"></i>
+                                    </button>
+                                    <button class="icon-btn" title="Remove" (click)="openDelete(m)">
+                                        <i class="fa fa-trash text-danger"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!c.machines || c.machines.length === 0">
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                No machines available
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color:#6B7280 !important;" [disabled]="currentPage <= 1" (click)="onPageChange(currentPage - 1)">
+                <i class="fa fa-chevron-left"></i>
+                Previous
+            </button>
+
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="d-flex align-items-center justify-content-center"
+                        style="width:40px; height:40px;">
+                        <span class="fw-medium text-muted small">...</span>
+                    </div>
+                    <button *ngIf="item.page !== '...'" type="button"
+                        class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle fs-14"
+                        [class.pagination-active]="item.isActive"
+                        [ngClass]="!item.isActive ? 'bg-transparent border-0' : ''" style="width:40px; height:40px;"
+                        (click)="onPageChange(+item.page)">
+                        <span class="fw-medium small" [class.text-dark]="item.isActive"
+                            [class.text-muted]="!item.isActive">
+                            {{ item.page }}
+                        </span>
+                    </button>
+                </ng-container>
+            </div>
+
+            <button class="btn btn-link text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color:#6B7280 !important;" [disabled]="currentPage >= totalPages"
+                (click)="onPageChange(currentPage + 1)">
+                Next
+                <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal fade" id="deleteMachineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title">Remove Machine</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                    (click)="cancelDelete()"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Are you sure you want to remove this machine?</p>
+                <div class="bg-light rounded p-2 small">
+                    <div><strong>ID:</strong> {{ delTarget?.machineId }}</div>
+                    <div><strong>Name:</strong> {{ delTarget?.name }}</div>
+                    <div><strong>Location:</strong> {{ delTarget?.location || '—' }}</div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label">Reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="deleteReason"
+                        placeholder="Decommissioned / replaced"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" (click)="cancelDelete()">Cancel</button>
+                <button class="btn btn-danger" [disabled]="deleting || !deleteReason.trim()" (click)="confirmDelete()">
+                    {{ deleting ? 'Removing…' : 'Remove' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

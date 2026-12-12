@@ -1,0 +1,149 @@
+.card {
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.machines-header {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+
+  h5 {
+    font-size: 1.5rem;
+    color: #111827;
+    margin: 0;
+  }
+
+  .btn {
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+
+    i {
+      font-size: 0.75rem;
+    }
+  }
+}
+
+.table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.table td {
+  font-size: 0.9rem;
+}
+
+.badge {
+  font-weight: 600;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.5rem;
+}
+
+.table-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  padding: 0 0.75rem;
+  max-width: 350px;
+  width: 100%;
+  height: 40px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: #3b82f6; /* blue-500 */
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .search-icon {
+    font-size: 14px;
+    margin-right: 0.5rem;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    font-size: 14px;
+    background: transparent;
+
+    &:disabled {
+      background: transparent;
+      color: #9ca3af;
+    }
+  }
+
+  .clear-btn {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 14px;
+    padding: 0;
+    cursor: pointer;
+
+    &:hover {
+      color: #ef4444;
+    }
+  }
+}
+
+.actions-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  .icon-btn {
+    background: transparent;
+    border: 0;
+    padding: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover i {
+      transform: scale(1.15);
+      transition: transform 0.15s ease;
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+}
+
+.table-header th,
+.table thead th {
+  background-color: #f8f9fa;
+  color: #374151;
+  border-bottom: 2px solid #e5e7eb;
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  background: #eef2ff;
+  color: #3b5bff;
+}

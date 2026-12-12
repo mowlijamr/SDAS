@@ -1,0 +1,71 @@
+/* You can add global styles to this file, and also import other style files */
+@use "bootstrap" as *;
+
+// App tokens (customizable)
+:root {
+  --brand-primary: #1e3565;
+  --brand-surface: #0f172a;
+  --sidebar-width: 280px;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #0b1020;
+  color: #e7e7ee;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0; // so child can scroll
+}
+.app-sidebar {
+  width: var(--sidebar-width);
+  background: #121936;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-scroll {
+  overflow: auto;
+  flex: 1 1 auto;
+}
+.sidebar-user {
+  flex-shrink: 0; // pins to bottom
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+.app-content {
+  flex: 1 1 auto;
+  overflow: auto;
+  background: #0b1020;
+}
+.app-footer {
+  background: #0f1836;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+// Utility
+.avatar-initials {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: #263a7a;
+  color: #fff;
+}
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0.5rem;
+}

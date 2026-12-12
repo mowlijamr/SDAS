@@ -1,0 +1,58 @@
+<!-- <aside class="app-sidebar d-flex flex-column">
+    <div class="brand px-3 py-4" style="background-color: #fff;">
+        <div class="d-flex align-items-start gap-3">
+            <img src="../../../assets/logo.png" alt="logo" style="height: 40px;">
+            <div class="lh-1">
+                <div class="brand-title">{{ brand.title }}</div>
+            </div>
+        </div>
+    </div>
+    <nav class="flex-grow-1 px-3">
+        <ul class="nav flex-column gap-2">
+            <li class="nav-item" *ngFor="let item of nav">
+                <a class="nav-link d-flex align-items-center gap-3 text-white px-3 py-2" [routerLink]="item.link"
+                    routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }">
+                    <i class="fa-solid {{ item.icon }} fa-lg"></i>
+                    <span class="link-text">{{ item.label }}</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <div class="signout px-3 py-3 border-top border-0">
+        <button class="btn btn-link text-decoration-none text-white-50 d-flex align-items-center gap-3 px-3"
+            type="button" (click)="signOut()">
+            <i class="fa-solid fa-right-from-bracket fa-lg text-danger"></i>
+            <span class="fw-medium">Sign out</span>
+        </button>
+    </div>
+</aside> -->
+
+<aside class="app-sidebar d-flex flex-column">
+    <div class="brand px-3 py-4" style="background-color: #fff;">
+        <div class="d-flex align-items-start gap-3">
+            <img src="../../../assets/logo.png" alt="logo" style="height: 40px;">
+            <div class="lh-1">
+                <div class="brand-title">{{ brand.title }}</div>
+            </div>
+        </div>
+    </div>
+    <nav class="flex-grow-1 px-3 mt-3">
+        <ul class="nav flex-column gap-2">
+            <li class="nav-item" *ngFor="let item of nav">
+                <a class="nav-link d-flex align-items-center gap-3 text-white px-3 py-2" [routerLink]="item.link"
+                    routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                    data-bs-dismiss="offcanvas">
+                    <i class="fa-solid {{ item.icon }} fa-lg"></i>
+                    <span class="link-text">{{ item.label }}</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <div class="signout px-3 py-3 border-top border-0">
+        <button class="btn btn-link text-decoration-none text-white-50 d-flex align-items-center gap-3 px-3"
+            type="button" (click)="signOut()" data-bs-dismiss="offcanvas">
+            <i class="fa-solid fa-right-from-bracket fa-lg text-danger"></i>
+            <span class="fw-medium">Sign out</span>
+        </button>
+    </div>
+</aside>

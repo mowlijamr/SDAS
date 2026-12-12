@@ -1,0 +1,49 @@
+:root {
+  --brand-primary: #3b5bff;
+  --brand-primary-hover: #344de5;
+  --brand-bg-soft: #f3f6ff;
+  --radius-lg: 1rem;
+}
+
+.card-soft {
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.btn-brand {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+
+  &:hover {
+    background-color: var(--brand-primary-hover);
+  }
+}
+
+.table-responsive {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+
+.app-main .table-responsive {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+.table-responsive > table {
+  min-width: 960px !important;
+  table-layout: fixed !important;
+}
+
+.table-responsive > table th,
+.table-responsive > table td {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}

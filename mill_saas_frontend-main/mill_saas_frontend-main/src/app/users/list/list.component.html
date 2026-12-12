@@ -1,0 +1,144 @@
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-users"></i> Users
+                </h4>
+                <small class="text-muted">Manage internal admin panel users</small>
+            </div>
+
+            <button class="btn btn-primary rounded-pill px-3" type="button" (click)="addUser()">
+                <i class="fa fa-plus me-2"></i> Add User
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search by name, email, or role…"
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText=''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive rounded-3 overflow-hidden">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3 fw-semibold"><i class="fa-regular fa-user me-2"></i>Name</th>
+                        <th class="px-4 py-3 fw-semibold"><i class="fa-regular fa-envelope me-2"></i>Email</th>
+                        <th class="px-4 py-3 fw-semibold"><i class="fa-solid fa-phone me-2"></i>Phone</th>
+                        <th class="px-4 py-3 fw-semibold"><i class="fa-solid fa-user-shield me-2"></i>Role</th>
+                        <th class="px-4 py-3 fw-semibold"><i class="fa-solid fa-user-shield me-2"></i>Status</th>
+                        <th class="px-4 py-3 fw-semibold text-center" style="width:126px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of users; trackBy: trackByRow">
+                        <td class="px-4 py-3 fw-medium">{{ user.fullName }}</td>
+                        <td class="px-4 py-3">{{ user.email }}</td>
+                        <td class="px-4 py-3">{{ user.phone }}</td>
+                        <td class="px-4 py-3">
+                            <span class="badge" [ngClass]="{
+                      'bg-primary': user.role === 'admin',
+                      'bg-success': user.role === 'manager',
+                      'bg-info text-dark': user.role === 'executive'
+                    }">
+                                {{ user.role }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="badge" [ngClass]="{
+                      'bg-success': user.status === 'active',
+                      'bg-danger': user.status === 'suspended',
+                    }">
+                                {{ user.status }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button class="icon-btn" title="Edit" (click)="editUser(user)">
+                                    <i class="fa fa-pen text-secondary"></i>
+                                </button>
+                                <button class="icon-btn" title="Remove" (click)="openDelete(user)"
+                                    data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                    <i class="fa fa-trash text-danger"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="!users || users.length === 0">
+                        <td colspan="5" class="text-center py-4 text-muted">No users found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted d-flex align-items-center gap-2" [disabled]="currentPage <= 1"
+                (click)="onPageChange(currentPage - 1)">
+                <i class="fa fa-chevron-left"></i> Previous
+            </button>
+
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="px-2">...</div>
+                    <button *ngIf="item.page !== '...'" type="button" class="btn btn-sm rounded-circle"
+                        [class.btn-primary]="item.isActive" [class.btn-light]="!item.isActive"
+                        (click)="onPageChange(+item.page)">
+                        {{ item.page }}
+                    </button>
+                </ng-container>
+            </div>
+
+            <button class="btn btn-link text-muted d-flex align-items-center gap-2"
+                [disabled]="currentPage >= totalPages" (click)="onPageChange(currentPage + 1)">
+                Next <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title" id="deleteUserModalLabel">
+                    <i class="fa fa-triangle-exclamation text-danger me-2"></i>
+                    Confirm Delete
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-2">
+                    Are you sure you want to delete this user?
+                </p>
+                <div class="p-2 rounded bg-light">
+                    <div class="fw-semibold">{{ userToDelete?.fullName }}</div>
+                    <div class="text-muted small">{{ userToDelete?.email }}</div>
+                </div>
+                <div class="alert alert-warning small mt-3 mb-0">
+                    This action cannot be undone.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal"
+                    [disabled]="deleting">Cancel</button>
+                <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="deleting">
+                    {{ deleting ? 'Deleting…' : 'Delete User' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

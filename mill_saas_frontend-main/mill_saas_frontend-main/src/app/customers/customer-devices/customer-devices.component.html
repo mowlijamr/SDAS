@@ -1,0 +1,218 @@
+<div *ngIf="(store.customer$ | async) as c">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3 devices-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-microchip text-primary fs-5"></i>
+                <h5 class="mb-0 fw-semibold text-dark">Devices</h5>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="loadPage()">
+                    <i class="fa fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & page-size -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="search-bar shadow-sm">
+                <i class="fa fa-search search-icon text-muted"></i>
+                <input type="text" class="form-control search-input" placeholder="Search devices..."
+                    [(ngModel)]="searchText" [disabled]="loading" (keyup.enter)="onSearch()" />
+                <button *ngIf="searchText" type="button" class="clear-btn" (click)="searchText=''; onSearch()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="ms-auto d-flex gap-2">
+                <select class="form-select rounded-pill shadow-sm" style="width: 140px;" [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange(pageSize)">
+                    <option [ngValue]="5">5 Rows</option>
+                    <option [ngValue]="10">10 Rows</option>
+                    <option [ngValue]="20">20 Rows</option>
+                    <option [ngValue]="50">50 Rows</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="rounded-3 overflow-hidden position-relative" [ngStyle]="{'min-height': loading ? '300px' : 'auto'}">
+            <div *ngIf="loading" class="table-overlay">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger m-3">
+                {{ errorMessage }}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">S.NO</th>
+                            <th class="px-4 py-3">Device ID</th>
+                            <th class="px-4 py-3">Serial Number</th>
+                            <th class="px-4 py-3">Model</th>
+                            <th class="px-4 py-3">Software Version</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let d of c.devices; let i = index">
+                            <td class="px-4 py-3">
+                                {{ (currentPage - 1) * pageSize + i + 1 }}
+                            </td>
+                            <td class="px-4 py-3">{{ d.deviceId }}</td>
+                            <td class="px-4 py-3">{{ d.serialNumber }}</td>
+                            <td class="px-4 py-3">{{ d.modelNumber }}</td>
+                            <td class="px-4 py-3">{{ d.softwareVersion }}</td>
+                            <td class="px-4 py-3">
+                                <span class="badge rounded-pill px-3" [ngClass]="statusBadgeClass(d.status)">
+                                    {{ d.status }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-end">
+                                <div class="actions-inline">
+                                    <!-- View -->
+                                    <button class="icon-btn" title="View" (click)="view(d)">
+                                        <i class="fa fa-eye text-primary"></i>
+                                    </button>
+
+                                    <!-- Update IP -->
+                                    <button class="icon-btn" title="Update IP" (click)="openIpModal(d)">
+                                        <i class="fa fa-network-wired text-secondary"></i>
+                                    </button>
+
+                                    <!-- Delete (placeholder) -->
+                                    <button class="icon-btn" title="Remove">
+                                        <i class="fa fa-trash text-danger"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="!c.devices || c.devices.length === 0">
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No devices available
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="totalRecords > pageSize" class="d-flex align-items-center justify-content-between px-2 py-2">
+            <button class="btn btn-link text-muted text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color:#6B7280 !important;" [disabled]="currentPage <= 1" (click)="onPageChange(currentPage - 1)"
+                aria-label="Previous page">
+                <i class="fa fa-chevron-left"></i>
+                Previous
+            </button>
+
+            <div class="d-flex align-items-center gap-1">
+                <ng-container *ngFor="let item of paginationItems; trackBy: trackByPage">
+                    <div *ngIf="item.page === '...'" class="d-flex align-items-center justify-content-center"
+                        style="width:40px; height:40px;">
+                        <span class="fw-medium text-muted small">...</span>
+                    </div>
+                    <button *ngIf="item.page !== '...'" type="button"
+                        class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle fs-14"
+                        [class.pagination-active]="item.isActive"
+                        [ngClass]="!item.isActive ? 'bg-transparent border-0' : ''" style="width:40px; height:40px;"
+                        (click)="onPageChange(+item.page)">
+                        <span class="fw-medium small" [class.text-dark]="item.isActive"
+                            [class.text-muted]="!item.isActive">
+                            {{ item.page }}
+                        </span>
+                    </button>
+                </ng-container>
+            </div>
+
+            <button class="btn btn-link text-decoration-none fs-16 fw-medium d-flex align-items-center gap-2"
+                style="color:#6B7280 !important;" [disabled]="currentPage >= totalPages"
+                (click)="onPageChange(currentPage + 1)" aria-label="Next page">
+                Next
+                <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading / Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="table-overlay">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">
+            {{ errorMessage }}
+        </div>
+    </div>
+</ng-template>
+
+<!-- ================== UPDATE IP MODAL ================== -->
+<!-- Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="showIpModal" (click)="closeIpModal()"></div>
+
+<!-- Modal -->
+<div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showIpModal">
+    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header py-2">
+                <h5 class="modal-title">
+                    Update Device Network
+                </h5>
+                <button type="button" class="btn-close" aria-label="Close" (click)="closeIpModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="selectedDevice" class="mb-3 small text-muted">
+                    <div><strong>Device ID:</strong> {{ selectedDevice.deviceId }}</div>
+                    <div><strong>Current IP:</strong> {{ selectedDevice.ethIp || 'Not set' }}</div>
+                    <div><strong>Current Gateway:</strong> {{ selectedDevice.ethGw || 'Not set' }}</div>
+                    <div><strong>Current Mask:</strong> {{ selectedDevice.ethMask || 'Not set' }}</div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- IP -->
+                    <div class="col-md-4">
+                        <label class="form-label">Static IP <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" [(ngModel)]="ipForm.ethIp" placeholder="192.168.1.10" />
+                        <div class="form-text">
+                            IP configured on the device.
+                        </div>
+                    </div>
+
+                    <!-- Gateway -->
+                    <div class="col-md-4">
+                        <label class="form-label">Gateway</label>
+                        <input type="text" class="form-control" [(ngModel)]="ipForm.ethGw" placeholder="192.168.1.1" />
+                        <div class="form-text">
+                            Optional default gateway.
+                        </div>
+                    </div>
+
+                    <!-- Subnet Mask -->
+                    <div class="col-md-4">
+                        <label class="form-label">Subnet Mask</label>
+                        <input type="text" class="form-control" [(ngModel)]="ipForm.ethMask"
+                            placeholder="255.255.255.0" />
+                        <div class="form-text">
+                            Optional subnet mask.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-light btn-sm" (click)="closeIpModal()" [disabled]="updatingIp">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="confirmUpdateIp()"
+                    [disabled]="updatingIp">
+                    {{ updatingIp ? 'Updating…' : 'Update Network' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

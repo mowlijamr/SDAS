@@ -1,0 +1,112 @@
+<div class="fota-page" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <div class="card p-3">
+
+        <!-- Header -->
+        <div class="page-header d-flex align-items-center justify-content-between mb-2">
+            <div>
+                <h5 class="title mb-0 d-flex align-items-center gap-2">
+                    <i class="fa fa-upload text-primary"></i>
+                    FOTA Firmware Update (Over-The-Air)
+                </h5>
+                <div class="subtitle text-muted small">
+                    Schedule or trigger a remote firmware update for this device
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="device-badge">
+                    <i class="fa-regular fa-hashtag me-1"></i> {{ deviceId }}
+                </span>
+                <button class="btn btn-light btn-sm" (click)="back()">← Back</button>
+            </div>
+        </div>
+
+        <!-- Current values (read-only) -->
+        <div class="current-wrap mb-3">
+            <div class="current-title">Current Values</div>
+            <div class="row g-2 small">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="kv">
+                        <span class="k">Current Version</span>
+                        <span class="v">{{ f['currentVersion'].value }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="kv">
+                        <span class="k">Selected Target</span>
+                        <span class="v">{{ f['targetVersion'].value }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4" *ngIf="availableVersions?.length">
+                    <div class="kv">
+                        <span class="k">Latest Available</span>
+                        <span class="v">{{ availableVersions[0] }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editable form -->
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="row g-3 align-items-center mb-3">
+                <!-- Current -->
+                <div class="col-md-6">
+                    <label class="form-label">Current Firmware Version</label>
+                    <input type="text" class="form-control bg-light" formControlName="currentVersion" readonly />
+                </div>
+
+                <!-- Target -->
+                <div class="col-md-6">
+                    <label class="form-label">Target Version</label>
+                    <select class="form-select" formControlName="targetVersion">
+                        <option *ngFor="let v of availableVersions" [value]="v">{{ v }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="mb-3">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="scheduleNow" formControlName="scheduleNow">
+                    <label class="form-check-label" for="scheduleNow">
+                        Schedule Now
+                        <div class="small text-muted">Start update immediately</div>
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="rollback" formControlName="rollbackOnFailure">
+                    <label class="form-check-label" for="rollback">
+                        Rollback on Failure
+                        <div class="small text-muted">Automatically revert if update fails</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Info alert -->
+            <div class="alert alert-warning small mb-3">
+                <strong>Update Ready</strong><br />
+                Device will be updated from {{ f['currentVersion'].value }} to {{ f['targetVersion'].value }}.
+                This process may take several minutes and the device will be offline during the update.
+            </div>
+
+            <!-- Footer -->
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="saving">
+                    <i class="fa fa-upload"></i>
+                    {{ saving ? 'Scheduling…' : 'Schedule Firmware Update' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Loading/Error (reuse your template if you already have one) -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="center-flex">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">{{ errorMessage }}</div>
+    </div>
+</ng-template>

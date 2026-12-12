@@ -1,0 +1,239 @@
+<div class="reports-page container-xl">
+  <div class="page-heading">
+    <div>
+      <h2><i class="fa-solid fa-chart-column me-2"></i>Machine Reports</h2>
+      <p class="text-muted mb-0">Generate tenant-scoped production reports and PDF exports.</p>
+    </div>
+    <span class="admin-badge"><i class="fa-solid fa-shield-halved me-2"></i>Platform Admin</span>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+  <div *ngIf="message" class="alert alert-info" role="status">{{ message }}</div>
+
+  <section class="report-card">
+    <div class="section-title">
+      <span class="step-number">1</span>
+      <div>
+        <h3>Select customer</h3>
+        <p>Reports are limited to the selected customer's machines.</p>
+      </div>
+    </div>
+    <label class="field-label" for="reportCustomer">Customer</label>
+    <select
+      id="reportCustomer"
+      class="form-select customer-select"
+      [ngModel]="selectedCustomerId"
+      [disabled]="loadingCustomers || loadingMachines"
+      (ngModelChange)="onCustomerChange($event)"
+    >
+      <option value="">Choose a customer</option>
+      <option *ngFor="let customer of customers" [value]="customer._id">{{ customer.companyName }}</option>
+    </select>
+    <div *ngIf="loadingCustomers || loadingMachines" class="loading-state" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      {{ loadingCustomers ? 'Loading customers…' : 'Loading customer machines…' }}
+    </div>
+  </section>
+
+  <section *ngIf="selectedCustomerId && !loadingMachines && machinesLoaded" class="report-card">
+    <div class="section-title">
+      <span class="step-number">2</span>
+      <div>
+        <h3>Select machine{{ machines.length === 1 ? '' : 's' }}</h3>
+        <p *ngIf="customerName">{{ customerName }} · Report time zone: {{ timeZone }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="machines.length" class="machine-grid">
+      <label class="machine-option select-all">
+        <input
+          type="checkbox"
+          [checked]="allMachinesSelected"
+          (change)="selectAllMachines($any($event.target).checked)"
+        />
+        <span>
+          <strong>All customer machines</strong>
+          <small>Include each authorized machine in the PDF.</small>
+        </span>
+      </label>
+
+      <label
+        *ngFor="let machine of machines"
+        class="machine-option"
+        [class.selected]="selectedMachineIds.has(machine.machineId)"
+      >
+        <input
+          type="checkbox"
+          [checked]="allMachinesSelected || selectedMachineIds.has(machine.machineId)"
+          (change)="toggleMachine(machine.machineId, $any($event.target).checked)"
+        />
+        <span>
+          <strong>{{ machine.machineName }}</strong>
+          <small>Machine ID: {{ machine.machineId }}</small>
+          <small *ngIf="machine.location">Location: {{ machine.location }}</small>
+          <small>Available data: {{ availableRange(machine) }}</small>
+        </span>
+      </label>
+    </div>
+    <div *ngIf="!machines.length" class="empty-state">No machines are registered to this customer.</div>
+  </section>
+
+  <section *ngIf="machines.length && !loadingMachines" class="report-card">
+    <div class="section-title">
+      <span class="step-number">3</span>
+      <div>
+        <h3>Choose report period</h3>
+        <p>All date/time boundaries are calculated on the backend using the customer's time zone.</p>
+      </div>
+    </div>
+
+    <label class="field-label" for="reportPeriod">Report type</label>
+    <select id="reportPeriod" class="form-select period-select" [(ngModel)]="selectedPeriod" (ngModelChange)="reportSettingsChanged()">
+      <option value="day">Daily report · select any date</option>
+      <option value="time">Time-based report · select date and hours</option>
+      <option value="month">Full monthly report</option>
+      <option value="firstHalf">First half · 1–15</option>
+      <option value="secondHalf">Second half · 16–month end</option>
+      <option value="custom">Custom date and time range</option>
+    </select>
+
+    <div class="period-fields">
+      <label *ngIf="selectedPeriod === 'day' || selectedPeriod === 'time'" class="field-label">
+        Date
+        <input class="form-control" type="date" [(ngModel)]="selectedDate" (ngModelChange)="reportSettingsChanged()" />
+      </label>
+
+      <ng-container *ngIf="selectedPeriod === 'time'">
+        <label class="field-label">
+          Start time
+          <input class="form-control" type="time" [(ngModel)]="fromTime" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+        <label class="field-label">
+          End time
+          <input class="form-control" type="time" [(ngModel)]="toTime" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+      </ng-container>
+
+      <ng-container *ngIf="selectedPeriod === 'month' || selectedPeriod === 'firstHalf' || selectedPeriod === 'secondHalf'">
+        <label class="field-label">
+          Month
+          <select class="form-select" [(ngModel)]="selectedMonth" (ngModelChange)="reportSettingsChanged()">
+            <option *ngFor="let month of months" [ngValue]="month.value">{{ month.label }}</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Year
+          <select class="form-select" [(ngModel)]="selectedYear" (ngModelChange)="reportSettingsChanged()">
+            <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+          </select>
+        </label>
+      </ng-container>
+
+      <ng-container *ngIf="selectedPeriod === 'custom'">
+        <label class="field-label">
+          From date
+          <input class="form-control" type="date" [(ngModel)]="fromDate" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+        <label class="field-label">
+          From time
+          <input class="form-control" type="time" [(ngModel)]="fromTime" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+        <label class="field-label">
+          To date
+          <input class="form-control" type="date" [(ngModel)]="toDate" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+        <label class="field-label">
+          To time
+          <input class="form-control" type="time" [(ngModel)]="toTime" (ngModelChange)="reportSettingsChanged()" />
+        </label>
+      </ng-container>
+    </div>
+
+    <div class="generate-row">
+      <button class="btn btn-primary" type="button" [disabled]="!canGenerate || loadingMachines" (click)="generateReport()">
+        <i class="fa-solid fa-file-circle-check me-2"></i>Generate report
+      </button>
+      <span *ngIf="!selectedMachineIds.size && !allMachinesSelected" class="text-muted small">Select at least one machine.</span>
+    </div>
+    <div *ngIf="loadingReport" class="loading-state" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      Calculating authorized readings…
+    </div>
+  </section>
+
+  <ng-container *ngIf="report as result">
+    <section class="report-card result-card">
+      <div class="result-heading">
+        <div>
+          <h3>{{ periodLabel(result.period) }} · {{ result.machines.length }} machine{{ result.machines.length === 1 ? '' : 's' }}</h3>
+          <p>{{ formatDateTime(result.from) }} – {{ formatDateTime(result.to) }} · {{ result.timeZone }}</p>
+        </div>
+        <div class="export-actions">
+          <button class="btn btn-outline-primary" type="button" [disabled]="loadingPdf" (click)="previewPdf()">
+            <i class="fa-regular fa-eye me-2"></i>Preview PDF
+          </button>
+          <button class="btn btn-primary" type="button" [disabled]="loadingPdf" (click)="downloadPdf()">
+            <i class="fa-solid fa-file-pdf me-2"></i>Download PDF
+          </button>
+        </div>
+      </div>
+
+      <article *ngFor="let machine of result.machines" class="machine-report">
+        <div class="machine-heading">
+          <div>
+            <h4>{{ machine.machineName }}</h4>
+            <span>Machine ID: {{ machine.machineId }}</span>
+            <span *ngIf="machine.location">Location: {{ machine.location }}</span>
+          </div>
+          <div class="machine-total">
+            <span>{{ machine.recordCount }} reading(s)</span>
+            <strong *ngIf="!isEmpty(machine)">{{ machine.total | number:'1.0-2' }} Kgs</strong>
+            <strong *ngIf="isEmpty(machine)">No readings</strong>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table report-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>{{ result.period === 'day' ? 'Hour' : 'Date / Hour' }}</th>
+                <th *ngFor="let lot of machine.lots" class="text-end">Lot / Production · {{ lot }}</th>
+                <th class="text-end">Total (Kgs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of machine.rows">
+                <td>{{ row.label }}</td>
+                <td *ngFor="let lot of machine.lots" class="text-end">
+                  <span *ngIf="!isEmpty(machine)">{{ row.lots[lot] | number:'1.0-2' }}</span>
+                  <span *ngIf="isEmpty(machine)">—</span>
+                </td>
+                <td class="text-end fw-semibold">
+                  <span *ngIf="!isEmpty(machine)">{{ row.total | number:'1.0-2' }}</span>
+                  <span *ngIf="isEmpty(machine)">—</span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>TOTAL</th>
+                <th *ngFor="let lot of machine.lots" class="text-end">
+                  <span *ngIf="!isEmpty(machine)">{{ getLotTotal(machine, lot) | number:'1.0-2' }}</span>
+                  <span *ngIf="isEmpty(machine)">—</span>
+                </th>
+                <th class="text-end">
+                  <span *ngIf="!isEmpty(machine)">{{ machine.total | number:'1.0-2' }}</span>
+                  <span *ngIf="isEmpty(machine)">—</span>
+                </th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section *ngIf="previewUrl" class="report-card pdf-preview">
+      <h3>PDF preview</h3>
+      <iframe [src]="previewUrl" title="Machine report PDF preview"></iframe>
+    </section>
+  </ng-container>
+</div>

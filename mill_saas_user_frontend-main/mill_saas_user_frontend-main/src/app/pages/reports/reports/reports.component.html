@@ -1,0 +1,49 @@
+<div class="report container-xl">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Reports</h2>
+      <p class="text-muted mb-0">Select a machine to view its reports and download a PDF.</p>
+    </div>
+    <div *ngIf="customerName" class="customer-name">
+      <small class="text-muted">Customer</small>
+      <strong>{{ customerName }}</strong>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="alert alert-light border" role="status">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+    Loading authorized machines…
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
+
+  <div *ngIf="showingDemoMachines && !loading && !error" class="alert alert-warning" role="status">
+    <strong>Demo machines for UI testing only.</strong>
+    These entries are not connected machines and have no production readings.
+    Use “View Reports” to preview and download the sample PDF layout.
+  </div>
+
+  <section *ngIf="!loading && !error" class="machine-report-grid" aria-label="Machines available for reports">
+    <article class="machine-report-card" *ngFor="let machine of machines">
+      <div class="machine-card-icon" aria-hidden="true">
+        <i class="fa-solid fa-industry"></i>
+      </div>
+      <div class="machine-card-content">
+        <span *ngIf="machine.demo" class="badge text-bg-warning mb-2 align-self-start">DEMO ONLY</span>
+        <h3>{{ machine.machineName }}</h3>
+        <p class="machine-id">Machine ID: {{ machine.machineId }}</p>
+        <p *ngIf="machine.location" class="machine-location">
+          Location: {{ machine.location }}
+        </p>
+        <p *ngIf="machine.demo" class="machine-location">No connected data or readings</p>
+        <a class="btn btn-primary mt-auto" [routerLink]="['/app/reports/machine', machine.machineId]">
+          View Reports
+          <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+    <div *ngIf="!machines.length" class="empty-machines">
+      No authorized machines are assigned to your account.
+    </div>
+  </section>
+</div>

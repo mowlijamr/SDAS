@@ -1,0 +1,128 @@
+<div class="cota-page" *ngIf="!loading && !errorMessage; else loadingOrError">
+    <div class="card p-3">
+        <!-- Header -->
+        <div class="page-header d-flex align-items-center justify-content-between mb-2">
+            <div>
+                <h5 class="title mb-0 d-flex align-items-center gap-2">
+                    <i class="fa fa-wifi text-primary"></i>
+                    COTA Configuration (Over-The-Air Config)
+                </h5>
+                <div class="subtitle text-muted small">
+                    Configure device remotely in real time
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="device-badge">
+                    <i class="fa-regular fa-hashtag me-1"></i> {{ deviceId }}
+                </span>
+                <button class="btn btn-light btn-sm" (click)="back()">← Back</button>
+            </div>
+        </div>
+        <!-- Current values (read-only) -->
+        <div class="current-wrap mb-3">
+            <div class="current-title">Current Values</div>
+            <div class="row g-2 small">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="kv"><span class="k">Units</span><span class="v">{{ currentConfig.units }}</span></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="kv"><span class="k">Decimals</span><span class="v">{{ currentConfig.decimals }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="kv"><span class="k">Stability</span><span class="v">{{ currentConfig.stabilityWindowSec
+                            }}s</span></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="kv"><span class="k">Zero Tracking</span><span class="v">{{ currentConfig.zeroTracking ?
+                            'On' : 'Off' }}</span></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="kv"><span class="k">Auto Tare</span><span class="v">{{ currentConfig.autoTare ? 'On' :
+                            'Off' }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editable form -->
+        <form [formGroup]="form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Units</label>
+                    <select class="form-select" formControlName="units">
+                        <option *ngFor="let u of unitOptions" [ngValue]="u">{{ u }}</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Decimal Places</label>
+                    <select class="form-select" formControlName="decimals">
+                        <option *ngFor="let d of decimalOptions" [ngValue]="d">{{ d }}</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Stability Window (seconds)</label>
+                    <input type="number" class="form-control" min="1" max="30" formControlName="stabilityWindowSec"
+                        placeholder="e.g. 3">
+                    <div class="form-text">Average window before declaring stable.</div>
+                </div>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="row gy-3">
+                <div class="col-12 d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fw-semibold">Zero Tracking</div>
+                        <div class="text-muted small">Automatically adjust zero point</div>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="zeroTracking"
+                            formControlName="zeroTracking">
+                    </div>
+                </div>
+
+                <div class="col-12 d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fw-semibold">Auto Tare</div>
+                        <div class="text-muted small">Automatically tare after readings</div>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="autoTare" formControlName="autoTare">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Changes summary -->
+            <div *ngIf="changed" class="alert alert-warning mt-3 mb-0">
+                <strong>Pending changes:</strong>
+                <ul class="mb-0 mt-2">
+                    <li *ngFor="let s of changeSummary; trackBy: trackByIndex">{{ s }}</li>
+                </ul>
+            </div>
+        </form>
+
+        <!-- Footer actions -->
+        <div class="footer-actions d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="revertToCurrent()"
+                [disabled]="!changed">Revert</button>
+            <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="pushConfig()"
+                [disabled]="!changed || pushing">
+                <i class="fa fa-wifi"></i>
+                {{ pushing ? 'Pushing…' : 'Push Configuration Now' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading/Error -->
+<ng-template #loadingOrError>
+    <div class="card p-4 position-relative">
+        <div *ngIf="loading" class="center-flex">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div *ngIf="!loading && errorMessage" class="alert alert-danger m-0">{{ errorMessage }}</div>
+    </div>
+</ng-template>
